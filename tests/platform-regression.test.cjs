@@ -13,13 +13,18 @@ function scriptBlocks(source) {
 }
 
 test('all inline JavaScript parses without syntax errors', () => {
-  const scripts = scriptBlocks(html);
-  assert.ok(scripts.length > 0, 'Expected at least one inline script');
-  scripts.forEach((source, index) => {
-    assert.doesNotThrow(
-      () => new vm.Script(source, { filename: 'index.html:inline-script-' + (index + 1) }),
-      'Inline script ' + (index + 1) + ' must parse'
-    );
+  [
+    ['index.html', html],
+    ['staging.html', staging]
+  ].forEach(([filename, page]) => {
+    const scripts = scriptBlocks(page);
+    assert.ok(scripts.length > 0, 'Expected at least one inline script in ' + filename);
+    scripts.forEach((source, index) => {
+      assert.doesNotThrow(
+        () => new vm.Script(source, { filename: filename + ':inline-script-' + (index + 1) }),
+        'Inline script ' + (index + 1) + ' in ' + filename + ' must parse'
+      );
+    });
   });
 });
 
@@ -86,27 +91,33 @@ test('owner booking export buttons invoke the public export handler', () => {
 
 
 test('visitor pages provide a keyboard skip link to the primary content', () => {
-  assert.match(html, /<a class="skip-link" href="#home" onclick="showAppPage\('home'\)">انتقل إلى بداية المحتوى<\/a>/);
-  assert.match(html, /<section id="home" class="app-page active" tabindex="-1">/);
-  assert.match(html, /\.skip-link:focus\s*\{/);
+  [html, staging].forEach((page) => {
+    assert.match(page, /<a class="skip-link" href="#home" onclick="showAppPage\('home'\)">انتقل إلى بداية المحتوى<\/a>/);
+    assert.match(page, /<section id="home" class="app-page active" tabindex="-1">/);
+    assert.match(page, /\.skip-link:focus\s*\{/);
+  });
 });
 
 
 test('destination carousel supports manual touch scrolling without auto-motion', () => {
-  assert.match(html, /@media\(prefers-reduced-motion:reduce\),\(hover:none\)/);
-  assert.match(html, /\.destination-marquee\{[^}]*overflow-x:auto/);
-  assert.match(html, /\.destination-marquee-track\{animation:none;transform:none;will-change:auto\}/);
-  assert.match(html, /\.destination-marquee-group\[aria-hidden="true"\]\{display:none\}/);
+  [html, staging].forEach((page) => {
+    assert.match(page, /@media\(prefers-reduced-motion:reduce\),\(hover:none\)/);
+    assert.match(page, /\.destination-marquee\{[^}]*overflow-x:auto/);
+    assert.match(page, /\.destination-marquee-track\{animation:none;transform:none;will-change:auto\}/);
+    assert.match(page, /\.destination-marquee-group\[aria-hidden="true"\]\{display:none\}/);
+  });
 });
 
 
 test('static destination images use lazy loading and async decoding', () => {
-  const images = [...html.matchAll(/<img\b[^>]*>/gi)].map((match) => match[0]);
-  assert.equal(images.length, 18);
-  images.forEach((image) => {
-    assert.match(image, /\bloading="lazy"/);
-    assert.match(image, /\bdecoding="async"/);
-    assert.match(image, /\balt="/);
+  [html, staging].forEach((page) => {
+    const images = [...page.matchAll(/<img\b[^>]*>/gi)].map((match) => match[0]);
+    assert.equal(images.length, 18);
+    images.forEach((image) => {
+      assert.match(image, /\bloading="lazy"/);
+      assert.match(image, /\bdecoding="async"/);
+      assert.match(image, /\balt="/);
+    });
   });
 });
 
