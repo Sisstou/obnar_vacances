@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   authenticated-role-security:
-    if: inputs.confirm_staging_only == true
+    if: inputs.confirm_staging_only == true && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
