@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const html = fs.readFileSync('index.html', 'utf8');
+const staging = fs.readFileSync('staging.html', 'utf8');
 
 function scriptBlocks(source) {
   return [...source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
@@ -116,8 +117,10 @@ test('visitor search and account controls have accessible names', () => {
     'fullName', 'phone', 'email', 'password',
     'loginEmail', 'loginPassword', 'editPhone'
   ];
-  controls.forEach((id) => {
-    assert.match(html, new RegExp('<(?:input|select)[^>]*id="' + id + '"[^>]*aria-label="[^"]+"'));
+  [html, staging].forEach((page) => {
+    controls.forEach((id) => {
+      assert.match(page, new RegExp('<(?:input|select)[^>]*id="' + id + '"[^>]*aria-label="[^"]+"'));
+    });
   });
 });
 
@@ -134,13 +137,13 @@ test('booking, owner upload and recovery controls have accessible names', () => 
     ['bookingCheckOut', 'label-for'],
     ['bookingGuests', 'label-for']
   ].forEach(([id, kind]) => {
-    if (kind === 'label') {
-      assert.match(html, new RegExp('<label[^>]*for="' + id + '"'));
-    } else if (kind === 'label-for') {
-      assert.match(html, new RegExp('<label[^>]*for="' + id + '"'));
-    } else {
-      assert.match(html, new RegExp('<input[^>]*id="' + id + '"[^>]*aria-label="[^"]+"'));
-    }
+    [html, staging].forEach((page) => {
+      if (kind === 'label' || kind === 'label-for') {
+        assert.match(page, new RegExp('<label[^>]*for="' + id + '"'));
+      } else {
+        assert.match(page, new RegExp('<input[^>]*id="' + id + '"[^>]*aria-label="[^"]+"'));
+      }
+    });
   });
 });
  
