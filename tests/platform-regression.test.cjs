@@ -148,6 +148,9 @@ test('booking, owner upload and recovery controls have accessible names', () => 
 });
  
 test('mobile bottom navigation keeps links and notifications usable on narrow screens', () => {
-  assert.match(html, /@media\(max-width:600px\)\{[\s\S]*?nav a\{[^}]*min-height:44px[^}]*white-space:normal/);
-  assert.match(html, /nav \.notification-bell\{[^}]*width:44px[^}]*min-width:44px[^}]*min-height:44px/);
-});
+  [html, staging].forEach((page) => {
+    assert.match(page, /@media\(max-width:600px\)\{[\s\S]*?nav a\{[^}]*min-height:44px[^}]*white-space:normal/);
+    assert.match(page, /nav a\[aria-current="page"\]\{padding:5px 2px\}/);
+    assert.match(page, /nav \.notification-bell\{[^}]*width:44px[^}]*min-width:44px[^}]*min-height:44px/);
+  });
+});;
