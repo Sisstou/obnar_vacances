@@ -1,4 +1,5 @@
 import React from 'react';
+import { getSafeReviewCount } from '../lib/review-display.mjs';
 import {
   StyleSheet,
   Text,
@@ -62,6 +63,7 @@ export function StayReviewsCard({
       };
 
   const heading = title ?? labels.title;
+  const safeReviewCount = getSafeReviewCount(reviewCount);
   const safeAverage =
     averageRating != null && Number.isFinite(averageRating)
       ? Math.max(0, Math.min(5, averageRating))
@@ -91,9 +93,9 @@ export function StayReviewsCard({
             <Text style={styles.stars} accessibilityLabel={`${safeAverage} / 5`}>
               {renderStars(safeAverage)}
             </Text>
-            {reviewCount != null ? (
+            {safeReviewCount != null ? (
               <Text style={[styles.reviewCount, { textAlign: rtl ? 'right' : 'left' }]}>
-                {reviewCount} {labels.reviews}
+                {safeReviewCount} {labels.reviews}
               </Text>
             ) : null}
           </View>
