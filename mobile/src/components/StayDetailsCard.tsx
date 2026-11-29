@@ -1,4 +1,5 @@
 import React from 'react';
+import { getSafeDisplayCount, getSafeDisplayPrice } from '../lib/stay-details-display.mjs';
 import {
   StyleSheet,
   Text,
@@ -42,6 +43,10 @@ export function StayDetailsCard({
 }: StayDetailsCardProps) {
   const isArabic = locale === 'ar';
   const rtl = isArabic;
+  const safePrice = getSafeDisplayPrice(pricePerNight);
+  const safeMaxGuests = getSafeDisplayCount(maxGuests, { allowZero: false });
+  const safeBedrooms = getSafeDisplayCount(bedrooms);
+  const safeBathrooms = getSafeDisplayCount(bathrooms);
   const formatPrice = (value: number) =>
     new Intl.NumberFormat(isArabic ? 'ar-DZ' : 'fr-DZ').format(value);
 
@@ -68,14 +73,14 @@ export function StayDetailsCard({
       };
 
   const facts = [
-    maxGuests != null
-      ? { label: labels.guests, value: String(maxGuests) }
+    safeMaxGuests != null
+      ? { label: labels.guests, value: String(safeMaxGuests) }
       : null,
-    bedrooms != null
-      ? { label: labels.bedrooms, value: String(bedrooms) }
+    safeBedrooms != null
+      ? { label: labels.bedrooms, value: String(safeBedrooms) }
       : null,
-    bathrooms != null
-      ? { label: labels.bathrooms, value: String(bathrooms) }
+    safeBathrooms != null
+      ? { label: labels.bathrooms, value: String(safeBathrooms) }
       : null,
   ].filter((item): item is { label: string; value: string } => item !== null);
 
@@ -114,11 +119,11 @@ export function StayDetailsCard({
 
         <View style={styles.pricePanel}>
           <Text style={[styles.price, { textAlign: rtl ? 'right' : 'left' }]}>
-            {pricePerNight != null
-              ? `${formatPrice(pricePerNight)} ${currency}`
+            {safePrice != null
+              ? `${formatPrice(safePrice)} ${currency}`
               : labels.noPrice}
           </Text>
-          {pricePerNight != null ? (
+          {safePrice != null ? (
             <Text style={[styles.priceCaption, { textAlign: rtl ? 'right' : 'left' }]}>
               {labels.perNight}
             </Text>
