@@ -189,8 +189,8 @@ test('production and staging application logic stay aligned apart from Supabase 
     assert.match(source, /^const SUPABASE_URL = '[^']+';$/m);
     assert.match(source, /^const SUPABASE_KEY = '[^']+';$/m);
     return source
-      .replace(/^const SUPABASE_URL = '[^']+';$/m, "const SUPABASE_URL = '<PROJECT_URL>';");
-      .replace(/^const SUPABASE_KEY = '[^']+';$/m, "const SUPABASE_KEY = '<PUBLISHABLE_KEY>';");
+      .replace(/^const SUPABASE_URL = '[^']+';$/m, "const SUPABASE_URL = '<PROJECT_URL>'")
+      .replace(/^const SUPABASE_KEY = '[^']+';$/m, "const SUPABASE_KEY = '<PUBLISHABLE_KEY>'");
   };
 
   assert.equal(
