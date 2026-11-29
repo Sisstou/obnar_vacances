@@ -178,3 +178,24 @@ test('mobile bottom navigation keeps links and notifications usable on narrow sc
     assert.match(page, /nav \.notification-bell\{[^}]*width:44px[^}]*min-width:44px[^}]*min-height:44px/);
   });
 });;
+
+test('production and staging application logic stay aligned apart from Supabase project credentials', () => {
+  const productionScripts = scriptBlocks(html);
+  const stagingScripts = scriptBlocks(staging);
+  assert.equal(productionScripts.length, 1);
+  assert.equal(stagingScripts.length, 1);
+
+  const normalizeProjectConfig = (source) => {
+    assert.match(source, /^const SUPABASE_URL = '[^']+';$/m);
+    assert.match(source, /^const SUPABASE_KEY = '[^']+';$/m);
+    return source
+      .replace(/^const SUPABASE_URL = '[^']+';$/m, "const SUPABASE_URL = '<PROJECT_URL>';");
+      .replace(/^const SUPABASE_KEY = '[^']+';$/m, "const SUPABASE_KEY = '<PUBLISHABLE_KEY>';");
+  };
+
+  assert.equal(
+    normalizeProjectConfig(productionScripts[0]),
+    normalizeProjectConfig(stagingScripts[0]),
+    'Only the Supabase project URL and publishable key may differ between site variants'
+  );
+});
