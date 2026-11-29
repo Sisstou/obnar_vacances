@@ -108,6 +108,19 @@ test('destination carousel supports manual touch scrolling without auto-motion',
   });
 });
 
+test('destination carousels are named, keyboard-focusable scroll regions', () => {
+  [html, staging].forEach((page) => {
+    const regions = [...page.matchAll(/<div class="destination-marquee"[^>]*>/g)].map(match => match[0]);
+    assert.equal(regions.length, 2);
+    regions.forEach(region => {
+      assert.match(region, /role="region"/);
+      assert.match(region, /tabindex="0"/);
+      assert.match(region, /aria-label="[^"]+"/);
+    });
+    assert.match(page, /\.destination-marquee:focus-visible\{outline:3px solid #c9a45c/);
+  });
+});
+
 
 test('static destination images use lazy loading and async decoding', () => {
   [html, staging].forEach((page) => {
