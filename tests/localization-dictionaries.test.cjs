@@ -90,3 +90,22 @@ test('core authentication, owner and booking messages exist in both locales', ()
     assert.ok(flattenKeys(fr).includes(key), 'French missing ' + key);
   }
 });
+
+test('core form, upload and administrative error messages exist in both locales', () => {
+  const required = [
+    'error.adminLoadPrefix',
+    'error.accountLoadPrefix',
+    'validation.selectDocument',
+    'error.verificationSubmitPrefix',
+    'error.propertyAddPrefix',
+    'validation.selectAtLeastOnePhoto',
+    'error.bookingApprovalPrefix',
+    'error.paymentConfirmPrefix',
+    'error.refundProofUploadPrefix',
+    'validation.travelerAccountRequired'
+  ];
+  for (const key of required) {
+    assert.ok(flattenKeys(ar).includes(key), 'Arabic missing ' + key);
+    assert.ok(flattenKeys(fr).includes(key), 'French missing ' + key);
+  }
+});
