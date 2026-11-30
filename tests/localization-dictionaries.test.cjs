@@ -61,3 +61,15 @@ test('critical visitor and booking labels exist in both locales', () => {
     assert.ok(flattenKeys(fr).includes(key), 'French missing ' + key);
   }
 });
+
+test('interpolation placeholders are consistent across both locales', () => {
+  for (const key of flattenKeys(ar)) {
+    const placeholders = (value) => [...value.matchAll(/\\{([a-zA-Z][\\w]*)\\}/g)]
+      .map((match) => match[1]).sort();
+    assert.deepEqual(
+      placeholders(ar[key]),
+      placeholders(fr[key]),
+      'Placeholder mismatch for ' + key
+    );
+  }
+});
