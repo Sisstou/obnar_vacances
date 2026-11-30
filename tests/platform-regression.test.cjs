@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const html = fs.readFileSync('index.html', 'utf8');
+const staging = fs.readFileSync('staging.html', 'utf8');
 
 function scriptBlocks(source) {
   return [...source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
@@ -12,13 +13,18 @@ function scriptBlocks(source) {
 }
 
 test('all inline JavaScript parses without syntax errors', () => {
-  const scripts = scriptBlocks(html);
-  assert.ok(scripts.length > 0, 'Expected at least one inline script');
-  scripts.forEach((source, index) => {
-    assert.doesNotThrow(
-      () => new vm.Script(source, { filename: 'index.html:inline-script-' + (index + 1) }),
-      'Inline script ' + (index + 1) + ' must parse'
-    );
+  [
+    ['index.html', html],
+    ['staging.html', staging]
+  ].forEach(([filename, page]) => {
+    const scripts = scriptBlocks(page);
+    assert.ok(scripts.length > 0, 'Expected at least one inline script in ' + filename);
+    scripts.forEach((source, index) => {
+      assert.doesNotThrow(
+        () => new vm.Script(source, { filename: filename + ':inline-script-' + (index + 1) }),
+        'Inline script ' + (index + 1) + ' in ' + filename + ' must parse'
+      );
+    });
   });
 });
 
@@ -81,4 +87,143 @@ test('owner booking export buttons invoke the public export handler', () => {
   assert.match(html, /onclick="exportOwnerBookings\('xlsx'\)"/);
   assert.match(html, /onclick="exportOwnerBookings\('pdf'\)"/);
   assert.match(html, /window\.exportOwnerBookings\s*=\s*exportOwnerBookings/);
+});
+
+
+test('visitor pages provide a keyboard skip link to the primary content', () => {
+  [html, staging].forEach((page) => {
+    assert.match(page, /<a class="skip-link" href="#home" onclick="showAppPage\('home'\)">انتقل إلى بداية المحتوى<\/a>/);
+    assert.match(page, /<section id="home" class="app-page active" tabindex="-1">/);
+    assert.match(page, /\.skip-link:focus\s*\{/);
+  });
+});
+
+
+test('destination carousel supports manual touch scrolling without auto-motion', () => {
+  [html, staging].forEach((page) => {
+    assert.match(page, /@media\(prefers-reduced-motion:reduce\),\(hover:none\)/);
+    assert.match(page, /\.destination-marquee\{[^}]*overflow-x:auto/);
+    assert.match(page, /\.destination-marquee-track\{animation:none;transform:none;will-change:auto\}/);
+    assert.match(page, /\.destination-marquee-group\[aria-hidden="true"\]\{display:none\}/);
+  });
+});
+
+test('destination carousels are named, keyboard-focusable scroll regions', () => {
+  [html, staging].forEach((page) => {
+    const regions = [...page.matchAll(/<div class="destination-marquee"[^>]*>/g)].map(match => match[0]);
+    assert.equal(regions.length, 2);
+    regions.forEach(region => {
+      assert.match(region, /role="region"/);
+      assert.match(region, /tabindex="0"/);
+      assert.match(region, /aria-label="[^"]+"/);
+    });
+    assert.match(page, /\.destination-marquee:focus-visible\{outline:3px solid #c9a45c/);
+  });
+});
+
+
+test('static destination images use lazy loading and async decoding', () => {
+  [html, staging].forEach((page) => {
+    const images = [...page.matchAll(/<img\b[^>]*>/gi)].map((match) => match[0]);
+    assert.equal(images.length, 18);
+    images.forEach((image) => {
+      assert.match(image, /\bloading="lazy"/);
+      assert.match(image, /\bdecoding="async"/);
+      assert.match(image, /\balt="/);
+    });
+  });
+});
+
+ 
+test('visitor search and account controls have accessible names', () => {
+  const controls = [
+    'searchText', 'locationFilter', 'guestFilter',
+    'fullName', 'phone', 'email', 'password',
+    'loginEmail', 'loginPassword', 'editPhone'
+  ];
+  [html, staging].forEach((page) => {
+    controls.forEach((id) => {
+      assert.match(page, new RegExp('<(?:input|select)[^>]*id="' + id + '"[^>]*aria-label="[^"]+"'));
+    });
+  });
+});
+
+ 
+test('booking, owner upload and recovery controls have accessible names', () => {
+  [
+    ['newPassword', 'aria-label'],
+    ['confirmNewPassword', 'aria-label'],
+    ['ownerDocument', 'label'],
+    ['propertyBedroomsHouse', 'aria-label'],
+    ['propertyCapacityMore', 'aria-label'],
+    ['propertyPhotos', 'label'],
+    ['bookingCheckIn', 'label-for'],
+    ['bookingCheckOut', 'label-for'],
+    ['bookingGuests', 'label-for']
+  ].forEach(([id, kind]) => {
+    [html, staging].forEach((page) => {
+      if (kind === 'label' || kind === 'label-for') {
+        assert.match(page, new RegExp('<label[^>]*for="' + id + '"'));
+      } else {
+        assert.match(page, new RegExp('<input[^>]*id="' + id + '"[^>]*aria-label="[^"]+"'));
+      }
+    });
+  });
+});
+ 
+test('mobile bottom navigation keeps links and notifications usable on narrow screens', () => {
+  [html, staging].forEach((page) => {
+    assert.match(page, /@media\(max-width:600px\)\{[\s\S]*?nav a\{[^}]*min-height:44px[^}]*white-space:normal/);
+    assert.match(page, /nav a\[aria-current="page"\]\{padding:5px 2px\}/);
+    assert.match(page, /nav \.notification-bell\{[^}]*width:44px[^}]*min-width:44px[^}]*min-height:44px/);
+  });
+});;
+
+test('production and staging application logic stay aligned apart from Supabase project credentials', () => {
+  const productionScripts = scriptBlocks(html);
+  const stagingScripts = scriptBlocks(staging);
+  assert.equal(productionScripts.length, 1);
+  assert.equal(stagingScripts.length, 1);
+
+  const normalizeProjectConfig = (source) => {
+    assert.match(source, /^const SUPABASE_URL = '[^']+';$/m);
+    assert.match(source, /^const SUPABASE_KEY = '[^']+';$/m);
+    return source
+      .replace(/^const SUPABASE_URL = '[^']+';$/m, "const SUPABASE_URL = '<PROJECT_URL>'")
+      .replace(/^const SUPABASE_KEY = '[^']+';$/m, "const SUPABASE_KEY = '<PUBLISHABLE_KEY>'");
+  };
+
+  assert.equal(
+    normalizeProjectConfig(productionScripts[0]),
+    normalizeProjectConfig(stagingScripts[0]),
+    'Only the Supabase project URL and publishable key may differ between site variants'
+  );
+});
+
+test('every visible form control has an accessible name in production and staging', () => {
+  [
+    ['index.html', html],
+    ['staging.html', staging]
+  ].forEach(([filename, page]) => {
+    const labelIds = new Set(
+      [...page.matchAll(/<label\\b[^>]*\\bfor="([^"]+)"/gi)].map((match) => match[1])
+    );
+    const controls = [...page.matchAll(/<(input|select|textarea)\\b[^>]*>/gi)]
+      .map((match) => match[0])
+      .filter((tag) => !/\\btype="hidden"/i.test(tag));
+    const unnamed = controls.filter((tag) => {
+      if (/\\baria-label\\s*=|\\baria-labelledby\\s*=|\\btitle\\s*=/i.test(tag)) return false;
+      const id = tag.match(/\\bid="([^"]+)"/i);
+      return !id || !labelIds.has(id[1]);
+    });
+    assert.deepEqual(unnamed, [], filename + ' contains visible form controls without accessible names');
+  });
+});
+
+
+test('visitor-facing price copy does not claim the displayed price includes platform commission', () => {
+  [html, staging].forEach((page) => {
+    assert.doesNotMatch(page, /شامل العمولة/);
+    assert.match(page, /اختر تاريخ الوصول والمغادرة لعرض السعر الإجمالي\./);
+  });
 });
