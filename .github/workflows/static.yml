@@ -44,6 +44,8 @@ jobs:
         run: node --test tests/localization-runtime.test.cjs
       - name: Run localization source coverage tests
         run: node --test tests/localization-source-coverage.test.cjs
+      - name: Run localization message coverage tests
+        run: node --test tests/localization-message-coverage.test.cjs
 
   # Production deployment runs only for main pushes and only after tests pass.
   deploy:

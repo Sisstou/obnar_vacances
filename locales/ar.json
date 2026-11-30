@@ -673,5 +673,6 @@
   "placeholder.confirmNewPasswordAgain": "أعد إدخال كلمة المرور الجديدة",
   "placeholder.verificationCode": "أدخل رمز التحقق",
   "aria.searchMinPrice": "السعر الأدنى بالدينار لليلة",
-  "aria.searchMaxPrice": "السعر الأقصى بالدينار لليلة"
+  "aria.searchMaxPrice": "السعر الأقصى بالدينار لليلة",
+  "error.ownerBookingsElementMissing": "لم يتم العثور على عنصر طلبات حجوزات المالك."
 }

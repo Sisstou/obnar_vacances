@@ -673,5 +673,6 @@
   "placeholder.confirmNewPasswordAgain": "Saisissez à nouveau le nouveau mot de passe",
   "placeholder.verificationCode": "Saisissez le code de vérification",
   "aria.searchMinPrice": "Prix minimum par nuit en dinars",
-  "aria.searchMaxPrice": "Prix maximum par nuit en dinars"
+  "aria.searchMaxPrice": "Prix maximum par nuit en dinars",
+  "error.ownerBookingsElementMissing": "L’élément des demandes de réservation du propriétaire est introuvable."
 }
