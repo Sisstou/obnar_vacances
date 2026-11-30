@@ -47,3 +47,23 @@ test('translator preserves placeholders when parameters are missing', () => {
 test('translator rejects missing dictionary collections', () => {
   assert.throws(() => createTranslator(null, 'ar'), /locale dictionary collection/);
 });
+
+test('text translator maps exact Arabic UI copy to the selected locale', () => {
+  const t = createTranslator({ ar, fr }, 'fr');
+  assert.equal(t.text('شخص واحد'), '1 personne');
+});
+
+test('text translator interpolates dynamic Arabic message templates', () => {
+  const t = createTranslator({ ar, fr }, 'fr');
+  assert.equal(
+    t.text('تم إرسال طلب الحجز بنجاح. رقم الحجز: OBN-2048'),
+    'Votre demande de réservation a été envoyée. Référence : OBN-2048'
+  );
+});
+
+test('text translator preserves unknown content and Arabic locale text', () => {
+  const frTranslator = createTranslator({ ar, fr }, 'fr');
+  const arTranslator = createTranslator({ ar, fr }, 'ar');
+  assert.equal(frTranslator.text('User supplied title'), 'User supplied title');
+  assert.equal(arTranslator.text('شخص واحد'), 'شخص واحد');
+});

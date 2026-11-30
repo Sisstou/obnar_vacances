@@ -26,24 +26,79 @@
     const selectedLocale = normalizeLocale(locale);
     const fallbackLocale = normalizeLocale(settings.fallbackLocale || DEFAULT_FALLBACK_LOCALE);
 
-    return function translate(key, params) {
+    const selectedDictionary = dictionaries[selectedLocale];
+    const fallbackDictionary = dictionaries[fallbackLocale];
+
+    function translate(key, params) {
       const stableKey = String(key || '');
-      const selectedDictionary = dictionaries[selectedLocale];
-      const fallbackDictionary = dictionaries[fallbackLocale];
       let value = selectedDictionary && selectedDictionary[stableKey];
-
-      if (typeof value !== 'string' && fallbackDictionary) {
-        value = fallbackDictionary[stableKey];
-      }
+      if (typeof value !== 'string' && fallbackDictionary) value = fallbackDictionary[stableKey];
       if (typeof value !== 'string') return stableKey;
-
       return value.replace(/\{([a-zA-Z][\w]*)\}/g, function (placeholder, name) {
-        if (params && Object.prototype.hasOwnProperty.call(params, name)) {
-          return String(params[name]);
-        }
+        if (params && Object.prototype.hasOwnProperty.call(params, name)) return String(params[name]);
         return placeholder;
       });
+    }
+
+    function escapeRegex(value) {
+      let escaped = '';
+      for (const character of value) {
+        if ('\\^$.*+?()[]{}|'.indexOf(character) >= 0) escaped += '\\';
+        escaped += character;
+      }
+      return escaped;
+    }
+
+    const exactText = new Map();
+    const templateText = [];
+    if (fallbackDictionary && selectedDictionary && selectedLocale !== fallbackLocale) {
+      Object.keys(fallbackDictionary).forEach(function (key) {
+        const source = fallbackDictionary[key];
+        const target = selectedDictionary[key];
+        if (typeof source !== 'string' || typeof target !== 'string') return;
+        const names = [];
+        const tokenPattern = /\{([a-zA-Z][\w]*)\}/g;
+        let match;
+        let cursor = 0;
+        let pattern = '^';
+        while ((match = tokenPattern.exec(source)) !== null) {
+          pattern += escapeRegex(source.slice(cursor, match.index)) + '(.+?)';
+          names.push(match[1]);
+          cursor = match.index + match[0].length;
+        }
+        if (names.length) {
+          pattern += escapeRegex(source.slice(cursor)) + '  }
+
+  return {
+    normalizeLocale: normalizeLocale,
+    getDirection: getDirection,
+    createTranslator: createTranslator
+  };
+});
+;
+          templateText.push({ key: key, names: names, pattern: new RegExp(pattern) });
+        } else if (!exactText.has(source)) {
+          exactText.set(source, key);
+        }
+      });
+    }
+
+    translate.text = function (value) {
+      const input = String(value == null ? '' : value);
+      if (selectedLocale === fallbackLocale) return input;
+      const exactKey = exactText.get(input);
+      if (exactKey) return translate(exactKey);
+      for (const entry of templateText) {
+        const match = input.match(entry.pattern);
+        if (!match) continue;
+        const params = {};
+        entry.names.forEach(function (name, index) { params[name] = match[index + 1]; });
+        return translate(entry.key, params);
+      }
+      return input;
     };
+
+    return translate;
   }
 
   return {
