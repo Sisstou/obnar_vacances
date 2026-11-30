@@ -428,7 +428,7 @@
   "cancellation.submitRequest": "إرسال طلب الإلغاء",
   "booking.noBookingsInThisCategory": "لا توجد حجوزات في هذا التصنيف.",
   "error.travelerBookingsLoadPrefix": "تعذر تحميل حجوزاتك:",
-  "search.commissionPriceDatesInfo": "اختر تاريخ الوصول والمغادرة لاحتساب السعر شاملاً عمولة المنصة.",
+  "search.commissionPriceDatesInfo": "اختر تاريخ الوصول والمغادرة لعرض السعر الإجمالي.",
   "search.noPublishedProperties": "لا توجد إقامات معروضة للكراء حالياً. ستظهر هنا الإقامات التي توافق عليها الإدارة.",
   "search.noResultsMessage": "لا توجد إقامات مطابقة حالياً.",
   "search.discoverProperty": "اضغط لاكتشاف الإقامة والتفاصيل ←",
