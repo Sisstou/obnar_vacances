@@ -219,3 +219,11 @@ test('every visible form control has an accessible name in production and stagin
     assert.deepEqual(unnamed, [], filename + ' contains visible form controls without accessible names');
   });
 });
+
+
+test('visitor-facing price copy does not claim the displayed price includes platform commission', () => {
+  [html, staging].forEach((page) => {
+    assert.doesNotMatch(page, /شامل العمولة/);
+    assert.match(page, /اختر تاريخ الوصول والمغادرة لعرض السعر الإجمالي\./);
+  });
+});
