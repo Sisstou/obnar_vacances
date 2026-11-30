@@ -128,3 +128,20 @@ test('confirmation and prompt messages exist in both locales', () => {
     assert.ok(flattenKeys(fr).includes(key), 'French missing ' + key);
   }
 });
+
+test('notifications, owner workspace and cancellation policy copy exist in both locales', () => {
+  const required = [
+    'notifications.empty',
+    'owner.noProperties',
+    'property.maxPhotosReached',
+    'cancellation.mandatoryRefundPolicy',
+    'cancellation.ownerCancelRefundPolicy',
+    'cancellation.platformPaymentNotice',
+    'cancellation.confirmTravelerReceived',
+    'booking.confirmPayment'
+  ];
+  for (const key of required) {
+    assert.ok(flattenKeys(ar).includes(key), 'Arabic missing ' + key);
+    assert.ok(flattenKeys(fr).includes(key), 'French missing ' + key);
+  }
+});
