@@ -228,3 +228,20 @@ test('public destinations, guest filters and owner guidance exist in both locale
     assert.ok(flattenKeys(fr).includes(key), 'French missing ' + key);
   }
 });
+
+test('activity categories and administration dashboard labels exist in both locales', () => {
+  const required = [
+    'activity.type.restaurant',
+    'activity.type.fastFood',
+    'activity.photoUploadGuidance',
+    'admin.metric.totalBookings',
+    'admin.status.awaitingApproval',
+    'admin.cancellationRequestsHeading',
+    'admin.businessRequestsReviewHint',
+    'contact.facebookVisit'
+  ];
+  for (const key of required) {
+    assert.ok(flattenKeys(ar).includes(key), 'Arabic missing ' + key);
+    assert.ok(flattenKeys(fr).includes(key), 'French missing ' + key);
+  }
+});
