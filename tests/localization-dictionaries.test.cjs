@@ -180,3 +180,16 @@ test('local-business directory and submission messages exist in both locales', (
     assert.ok(flattenKeys(fr).includes(key), 'French missing ' + key);
   }
 });
+
+test('search area selectors and empty-state messages exist in both locales', () => {
+  const required = [
+    'search.selectArea',
+    'search.allAreas',
+    'error.propertiesLoadMessage',
+    'booking.noBookingsWithinCategory'
+  ];
+  for (const key of required) {
+    assert.ok(flattenKeys(ar).includes(key), 'Arabic missing ' + key);
+    assert.ok(flattenKeys(fr).includes(key), 'French missing ' + key);
+  }
+});

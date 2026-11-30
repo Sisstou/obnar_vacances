@@ -473,5 +473,9 @@
   "message.activitySavingData": "يتم حفظ بيانات النشاط والصور...",
   "message.activitySubmitted": "تم إرسال نشاطك التجاري بنجاح، وهو الآن قيد مراجعة الإدارة.",
   "error.activitySubmitPrefix": "تعذر إكمال الإرسال:",
-  "message.bookingSubmitting": "جارٍ إرسال الحجز..."
+  "message.bookingSubmitting": "جارٍ إرسال الحجز...",
+  "search.selectArea": "اختر المنطقة",
+  "search.allAreas": "كل المناطق",
+  "error.propertiesLoadMessage": "تعذر تحميل الإقامات.",
+  "booking.noBookingsWithinCategory": "لا توجد حجوزات ضمن هذه الفئة."
 }

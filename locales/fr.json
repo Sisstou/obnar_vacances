@@ -473,5 +473,9 @@
   "message.activitySavingData": "Enregistrement des informations de l’activité et des photos…",
   "message.activitySubmitted": "Votre activité commerciale a été envoyée et est en cours d’examen par l’administration.",
   "error.activitySubmitPrefix": "Impossible de terminer l’envoi :",
-  "message.bookingSubmitting": "Envoi de la demande de réservation…"
+  "message.bookingSubmitting": "Envoi de la demande de réservation…",
+  "search.selectArea": "Choisir une zone",
+  "search.allAreas": "Toutes les zones",
+  "error.propertiesLoadMessage": "Impossible de charger les hébergements.",
+  "booking.noBookingsWithinCategory": "Aucune réservation dans cette catégorie."
 }
