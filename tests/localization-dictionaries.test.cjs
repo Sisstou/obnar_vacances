@@ -168,7 +168,7 @@ test('local-business directory and submission messages exist in both locales', (
   const required = [
     'activity.directoryLoading',
     'activity.directoryApprovedEmpty',
-    'activity.requestsUnauthorized',
+    'error.activityRequestsUnauthorized',
     'activity.noneSubmitted',
     'validation.activityRequiredFields',
     'validation.activityMaxPhotos',
