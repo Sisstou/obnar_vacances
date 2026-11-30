@@ -288,5 +288,20 @@
   "error.areasLoadPrefix": "Impossible de charger les zones :",
   "error.propertiesLoadPrefix": "Erreur lors du chargement des hébergements :",
   "validation.propertyNotSelected": "Aucun hébergement n’a été sélectionné.",
-  "validation.travelerAccountRequired": "Connectez-vous ou créez d’abord un compte voyageur pour effectuer une réservation."
+  "validation.travelerAccountRequired": "Connectez-vous ou créez d’abord un compte voyageur pour effectuer une réservation.",
+  "confirm.approveOwnerVerification": "Confirmez-vous l’approbation de la demande de vérification ?",
+  "confirm.rejectOwnerVerification": "Confirmez-vous le refus de la demande de vérification ?",
+  "confirm.deletePropertyPhoto": "Voulez-vous vraiment supprimer cette photo ?",
+  "confirm.approveOwnerBooking": "Confirmer l’accord du propriétaire ? La réservation passera en attente du paiement de l’acompte.",
+  "confirm.rejectBooking": "Confirmer le refus de la réservation ? Le voyageur et le propriétaire seront informés du motif.",
+  "confirm.depositReceived": "Avez-vous réellement vérifié la réception de l’acompte ? La réservation sera alors confirmée.",
+  "confirm.rejectPaymentReceipt": "Confirmer le refus du justificatif ? Le voyageur pourra en téléverser un nouveau tant que le délai de paiement est valide.",
+  "confirm.publishProperty": "Voulez-vous approuver et publier cet hébergement ?",
+  "confirm.rejectProperty": "Voulez-vous refuser cet hébergement ?",
+  "confirm.publishBusiness": "Acceptez-vous de publier cette activité commerciale ?",
+  "prompt.bookingRejectionReason": "Saisissez le motif du refus de la réservation (3 caractères minimum) :",
+  "prompt.receiptRejectionReason": "Saisissez le motif du refus du justificatif, qui sera visible par le voyageur :",
+  "prompt.verificationNotes": "Notes de vérification (facultatif) :",
+  "prompt.adminNotes": "Notes de l’administration (facultatif) :",
+  "prompt.requestRejectionReason": "Saisissez le motif du refus de la demande (3 caractères minimum) :"
 }

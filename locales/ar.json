@@ -288,5 +288,20 @@
   "error.areasLoadPrefix": "تعذر تحميل المناطق:",
   "error.propertiesLoadPrefix": "خطأ في تحميل الإقامات:",
   "validation.propertyNotSelected": "لم يتم اختيار إقامة.",
-  "validation.travelerAccountRequired": "سجّل الدخول أو أنشئ حساباً كمصطاف أولاً لإجراء الحجز."
+  "validation.travelerAccountRequired": "سجّل الدخول أو أنشئ حساباً كمصطاف أولاً لإجراء الحجز.",
+  "confirm.approveOwnerVerification": "هل أنت متأكد من قبول طلب التوثيق؟",
+  "confirm.rejectOwnerVerification": "هل أنت متأكد من رفض طلب التوثيق؟",
+  "confirm.deletePropertyPhoto": "هل تريد حذف هذه الصورة نهائياً؟",
+  "confirm.approveOwnerBooking": "تأكيد اعتماد قبول المالك؟ سينتقل الحجز إلى انتظار دفع العربون.",
+  "confirm.rejectBooking": "تأكيد رفض اعتماد الحجز؟ سيتم إشعار المصطاف والمالك بالسبب.",
+  "confirm.depositReceived": "هل تحققت فعلياً من وصول مبلغ التسبيق؟ سيصبح الحجز مؤكداً.",
+  "confirm.rejectPaymentReceipt": "تأكيد رفض الوصل؟ سيتمكن المصطاف من رفع وصل جديد ما دام أجل الدفع سارياً.",
+  "confirm.publishProperty": "هل تريد قبول ونشر هذه الإقامة؟",
+  "confirm.rejectProperty": "هل تريد رفض هذه الإقامة؟",
+  "confirm.publishBusiness": "هل توافق على نشر هذا النشاط التجاري؟",
+  "prompt.bookingRejectionReason": "أدخل سبب رفض اعتماد الحجز (3 أحرف على الأقل):",
+  "prompt.receiptRejectionReason": "أدخل سبب رفض الوصل ليظهر للمصطاف:",
+  "prompt.verificationNotes": "ملاحظات التحقق (اختياري):",
+  "prompt.adminNotes": "ملاحظات الإدارة (اختياري):",
+  "prompt.requestRejectionReason": "أدخل سبب رفض الطلب (3 أحرف على الأقل):"
 }

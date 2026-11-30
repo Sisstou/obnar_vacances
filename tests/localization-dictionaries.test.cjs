@@ -109,3 +109,22 @@ test('core form, upload and administrative error messages exist in both locales'
     assert.ok(flattenKeys(fr).includes(key), 'French missing ' + key);
   }
 });
+
+test('confirmation and prompt messages exist in both locales', () => {
+  const required = [
+    'confirm.approveOwnerVerification',
+    'confirm.rejectOwnerVerification',
+    'confirm.approveOwnerBooking',
+    'confirm.depositReceived',
+    'confirm.publishProperty',
+    'confirm.publishBusiness',
+    'prompt.bookingRejectionReason',
+    'prompt.receiptRejectionReason',
+    'prompt.verificationNotes',
+    'prompt.adminNotes'
+  ];
+  for (const key of required) {
+    assert.ok(flattenKeys(ar).includes(key), 'Arabic missing ' + key);
+    assert.ok(flattenKeys(fr).includes(key), 'French missing ' + key);
+  }
+});
