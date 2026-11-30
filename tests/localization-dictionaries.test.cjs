@@ -209,3 +209,22 @@ test('owner export permissions, photo guidance and common action errors exist in
     assert.ok(flattenKeys(fr).includes(key), 'French missing ' + key);
   }
 });
+
+test('public destinations, guest filters and owner guidance exist in both locales', () => {
+  const required = [
+    'home.browseIntro',
+    'destination.ouledBounarDescription',
+    'home.safetyGuidance',
+    'search.guests.minimum',
+    'calendar.status.available',
+    'auth.role.traveler',
+    'owner.verificationUploadIntro',
+    'property.amenitiesHint',
+    'owner.bookingExportHint',
+    'business.directoryIntro'
+  ];
+  for (const key of required) {
+    assert.ok(flattenKeys(ar).includes(key), 'Arabic missing ' + key);
+    assert.ok(flattenKeys(fr).includes(key), 'French missing ' + key);
+  }
+});
