@@ -264,3 +264,21 @@ test('placeholder, title, accessible-name and alternative-text keys exist in bot
     assert.ok(flattenKeys(fr).includes(key), 'French missing ' + key);
   }
 });
+
+test('staging-only password and safety labels exist in both locales', () => {
+  const required = [
+    'staging.banner',
+    'auth.changePasswordTitle',
+    'auth.passwordChangeSecurityNote',
+    'auth.sendVerificationCode',
+    'auth.emailVerificationCode',
+    'property.saveDraft',
+    'placeholder.searchMinPrice',
+    'placeholder.verificationCode',
+    'aria.searchMinPrice'
+  ];
+  for (const key of required) {
+    assert.ok(flattenKeys(ar).includes(key), 'Arabic missing ' + key);
+    assert.ok(flattenKeys(fr).includes(key), 'French missing ' + key);
+  }
+});
