@@ -176,6 +176,6 @@ These sets overlap and require manual review. Dynamic copy should be grouped by 
 
 ## 5. Current coverage status
 
-The current dictionaries contain 290 matching keys: 190 keys for static headings, destinations, form labels and button captions, plus 430 reviewed dynamic UI messages, labels and static content strings across authentication, owner verification, property management, booking, cancellation and administration. This is not yet a complete translation of the inventories above; additional dynamic message candidates still require contextual review.
+The current dictionaries contain 290 matching keys: 190 keys for static headings, destinations, form labels and button captions, plus 466 reviewed UI strings including placeholders, accessible names and image alternatives across authentication, owner verification, property management, booking, cancellation and administration. This is not yet a complete translation of the inventories above; additional dynamic message candidates still require contextual review.
 
 **Next safe task:** expand the dictionaries in feature-sized batches and add tests for each batch. Do not wire dictionaries into index.html or staging.html until message inventory and translation review are sufficiently complete.

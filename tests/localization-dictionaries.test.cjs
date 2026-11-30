@@ -245,3 +245,22 @@ test('activity categories and administration dashboard labels exist in both loca
     assert.ok(flattenKeys(fr).includes(key), 'French missing ' + key);
   }
 });
+
+test('placeholder, title, accessible-name and alternative-text keys exist in both locales', () => {
+  const required = [
+    'placeholder.searchLocation',
+    'placeholder.propertyDescription',
+    'placeholder.businessServices',
+    'title.notifications',
+    'aria.mainNavigation',
+    'aria.featuredProperties',
+    'aria.viewImageFullSize',
+    'alt.illustrativeSeaWaves',
+    'alt.greatRiverNearElMilia',
+    'alt.propertyImageFullSize'
+  ];
+  for (const key of required) {
+    assert.ok(flattenKeys(ar).includes(key), 'Arabic missing ' + key);
+    assert.ok(flattenKeys(fr).includes(key), 'French missing ' + key);
+  }
+});
