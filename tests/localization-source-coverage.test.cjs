@@ -11,15 +11,15 @@ const htmlFiles = ['index.html', 'staging.html'].filter((file) =>
 
 function getVisibleMarkup(source) {
   return source
-    .replace(/<!--[\\s\\S]*?-->/g, '')
-    .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, '')
-    .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, '');
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
 }
 
 function getArabicTextNodes(markup) {
   return [...new Set([...markup.matchAll(/>([^<>]+)</g)]
-    .map((match) => match[1].replace(/\\s+/g, ' ').trim())
-    .filter((value) => value.length > 1 && /[\\u0600-\\u06FF]/.test(value)) )];
+    .map((match) => match[1].replace(/\s+/g, ' ').trim())
+    .filter((value) => value.length > 1 && /[\u0600-\u06FF]/.test(value)))];
 }
 
 test('all static Arabic HTML text nodes have dictionary translations', () => {
@@ -39,10 +39,10 @@ test('Arabic placeholders, titles, accessible names and image alternatives have 
     const source = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
     const markup = getVisibleMarkup(source);
     for (const name of attributeNames) {
-      const pattern = new RegExp(name + '=[\\"\\']([^\\"\\']+)[\\"\\']', 'gi');
+      const pattern = new RegExp(name + "=[\"']([^\"']+)[\"']", 'gi');
       const values = [...new Set([...markup.matchAll(pattern)]
         .map((match) => match[1])
-        .filter((value) => /[\\u0600-\\u06FF]/.test(value)))];
+        .filter((value) => /[\u0600-\u06FF]/.test(value)))];
       for (const value of values) {
         assert.ok(dictionaryValues.has(value),
           file + ' has untranslated ' + name + ' text: ' + value);
