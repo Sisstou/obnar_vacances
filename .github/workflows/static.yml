@@ -40,6 +40,8 @@ jobs:
         run: node --test tests/platform-regression.test.cjs
       - name: Run localization dictionary tests
         run: node --test tests/localization-dictionaries.test.cjs
+      - name: Run localization runtime helper tests
+        run: node --test tests/localization-runtime.test.cjs
 
   # Production deployment runs only for main pushes and only after tests pass.
   deploy:
