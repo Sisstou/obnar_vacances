@@ -1,0 +1,63 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const localeDir = path.join(__dirname, '..', 'locales');
+const ar = JSON.parse(fs.readFileSync(path.join(localeDir, 'ar.json'), 'utf8'));
+const fr = JSON.parse(fs.readFileSync(path.join(localeDir, 'fr.json'), 'utf8'));
+
+function flattenKeys(value, prefix = '') {
+  return Object.entries(value).flatMap(([key, entry]) => {
+    const fullKey = prefix ? prefix + '.' + key : key;
+    return entry !== null && typeof entry === 'object' && !Array.isArray(entry)
+      ? flattenKeys(entry, fullKey)
+      : [fullKey];
+  }).sort();
+}
+
+test('Arabic and French dictionaries expose exactly the same keys', () => {
+  assert.deepEqual(flattenKeys(ar), flattenKeys(fr));
+  assert.ok(flattenKeys(ar).length >= 50, 'Expected a useful initial localization inventory');
+});
+
+test('every dictionary entry is a non-empty string', () => {
+  for (const [locale, dictionary] of [['ar', ar], ['fr', fr]]) {
+    for (const key of flattenKeys(dictionary)) {
+      const value = key.split('.').reduce((current, part) => current[part], dictionary);
+      assert.equal(typeof value, 'string', locale + ': ' + key + ' must be a string');
+      assert.ok(value.trim().length > 0, locale + ': ' + key + ' must not be empty');
+      assert.notEqual(value, key, locale + ': ' + key + ' must not expose its key as UI text');
+    }
+  }
+});
+
+test('locale metadata declares the correct language and writing direction', () => {
+  assert.equal(ar.meta.languageName, 'العربية');
+  assert.equal(ar.meta.direction, 'rtl');
+  assert.equal(fr.meta.languageName, 'Français');
+  assert.equal(fr.meta.direction, 'ltr');
+});
+
+test('stable key identifiers follow the agreed namespace convention', () => {
+  for (const key of flattenKeys(ar)) {
+    assert.match(key, /^[a-z][a-zA-Z0-9]*(\.[a-z][a-zA-Z0-9]*)+$/, key);
+  }
+});
+
+test('critical visitor and booking labels exist in both locales', () => {
+  const required = [
+    'nav.search',
+    'search.checkIn',
+    'search.checkOut',
+    'auth.signIn',
+    'owner.requestVerification',
+    'booking.myBookings',
+    'booking.status.pending',
+    'business.directory'
+  ];
+  for (const key of required) {
+    assert.ok(flattenKeys(ar).includes(key), 'Arabic missing ' + key);
+    assert.ok(flattenKeys(fr).includes(key), 'French missing ' + key);
+  }
+});
