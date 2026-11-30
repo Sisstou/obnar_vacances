@@ -4305,7 +4305,7 @@ function openBookingForm(property){
  document.getElementById('bookingCheckIn').value = '';
  document.getElementById('bookingCheckOut').value = '';
  document.getElementById('bookingPrice').textContent =
-  'اختر تاريخ الوصول والمغادرة لاحتساب السعر شاملاً عمولة المنصة.';
+  'اختر تاريخ الوصول والمغادرة لعرض السعر الإجمالي.';
 
  document.getElementById('bookingMessage').textContent = '';
 
@@ -4340,7 +4340,7 @@ function renderPublicPropertyStrip(){
   const image=document.createElement('img');image.loading='lazy';image.alt='صورة '+(property.title_ar||'الإقامة');image.src=property.cover?.signed_url||'';card.appendChild(image);
   const info=document.createElement('div');info.className='info';const title=document.createElement('h3');title.textContent=property.title_ar||'إقامة معروضة';info.appendChild(title);
   const place=document.createElement('p');place.textContent=location?.name_ar||property.address||'جيجل';info.appendChild(place);
-  const pricing=getPropertyPricing(property);const price=document.createElement('p');price.className='price';price.textContent=pricing.finalPrice.toLocaleString('fr-DZ')+' '+(property.currency||'DZD')+' / الليلة شامل العمولة';info.appendChild(price);
+  const pricing=getPropertyPricing(property);const price=document.createElement('p');price.className='price';price.textContent=pricing.finalPrice.toLocaleString('fr-DZ')+' '+(property.currency||'DZD')+' / الليلة';info.appendChild(price);
   card.appendChild(info);container.appendChild(card);
  });
 }
@@ -4456,7 +4456,7 @@ function renderProperties(){
   const price = document.createElement('p');
   price.className = 'price';
   const pricing=getPropertyPricing(p);
-  price.textContent = pricing.finalPrice.toLocaleString('fr-DZ')+' '+p.currency+' / الليلة شامل العمولة';
+  price.textContent = pricing.finalPrice.toLocaleString('fr-DZ')+' '+p.currency+' / الليلة';
 
     info.appendChild(price);
 
