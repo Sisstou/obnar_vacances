@@ -176,6 +176,6 @@ These sets overlap and require manual review. Dynamic copy should be grouped by 
 
 ## 5. Current coverage status
 
-The 67-key dictionary seed covers common navigation, public discovery, search, property details, authentication, account, owner, booking and local-business labels. It is not yet a complete translation of the inventories above.
+The current dictionaries contain 290 matching keys: 190 keys for static headings, destinations, form labels and button captions, plus 100 reviewed dynamic feedback messages across authentication, owner verification, property management, booking, cancellation and administration. This is not yet a complete translation of the inventories above; additional dynamic message candidates still require contextual review.
 
 **Next safe task:** expand the dictionaries in feature-sized batches and add tests for each batch. Do not wire dictionaries into index.html or staging.html until message inventory and translation review are sufficiently complete.
