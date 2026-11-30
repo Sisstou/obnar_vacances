@@ -73,3 +73,20 @@ test('interpolation placeholders are consistent across both locales', () => {
     );
   }
 });
+
+test('core authentication, owner and booking messages exist in both locales', () => {
+  const required = [
+    'message.adminDenied',
+    'message.passwordUpdated',
+    'message.ownerVerificationSubmitted',
+    'message.ownerVerificationApproved',
+    'message.ownerAcceptedPendingDeposit',
+    'message.depositVerified',
+    'message.cancellationRequested',
+    'message.bookingRequestCreated'
+  ];
+  for (const key of required) {
+    assert.ok(flattenKeys(ar).includes(key), 'Arabic missing ' + key);
+    assert.ok(flattenKeys(fr).includes(key), 'French missing ' + key);
+  }
+});
