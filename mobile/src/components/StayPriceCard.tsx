@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   period: {
-    color: '#627D98',
+    color: '#52606D',
     fontSize: 12,
   },
   breakdown: {
@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
   },
   detailLabel: {
     flex: 1,
-    color: '#627D98',
+    color: '#52606D',
     fontSize: 13,
   },
   detailValue: {
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
   notice: {
-    color: '#829AB1',
+    color: '#52606D',
     fontSize: 10,
     lineHeight: 16,
   },

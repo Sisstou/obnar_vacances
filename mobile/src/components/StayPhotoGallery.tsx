@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   helper: {
-    color: '#627D98',
+    color: '#52606D',
     fontSize: 11,
     lineHeight: 17,
   },

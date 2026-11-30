@@ -149,7 +149,7 @@ export function StayDateGuestSelector({
             value={checkInDate}
             onChangeText={(value) => changeDate(value, onCheckInDateChange)}
             placeholder={labels.dateHint}
-            placeholderTextColor="#829AB1"
+            placeholderTextColor="#52606D"
             keyboardType="numbers-and-punctuation"
             maxLength={10}
             autoCapitalize="none"
@@ -167,7 +167,7 @@ export function StayDateGuestSelector({
             value={checkOutDate}
             onChangeText={(value) => changeDate(value, onCheckOutDateChange)}
             placeholder={labels.dateHint}
-            placeholderTextColor="#829AB1"
+            placeholderTextColor="#52606D"
             keyboardType="numbers-and-punctuation"
             maxLength={10}
             autoCapitalize="none"
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   note: {
-    color: '#829AB1',
+    color: '#52606D',
     fontSize: 10,
     lineHeight: 16,
   },
