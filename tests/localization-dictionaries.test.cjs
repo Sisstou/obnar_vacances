@@ -24,7 +24,7 @@ test('Arabic and French dictionaries expose exactly the same keys', () => {
 test('every dictionary entry is a non-empty string', () => {
   for (const [locale, dictionary] of [['ar', ar], ['fr', fr]]) {
     for (const key of flattenKeys(dictionary)) {
-      const value = key.split('.').reduce((current, part) => current[part], dictionary);
+      const value = dictionary[key];
       assert.equal(typeof value, 'string', locale + ': ' + key + ' must be a string');
       assert.ok(value.trim().length > 0, locale + ': ' + key + ' must not be empty');
       assert.notEqual(value, key, locale + ': ' + key + ' must not expose its key as UI text');
