@@ -147,7 +147,7 @@
   "html.label.businessPhotos": "Photos de l’activité (facultatif)",
   "html.label.arrivalYear": "Année d’arrivée",
   "html.label.bookingFilter": "Filtrer les réservations",
-  "html.button.notificationCount": "🔔 0",
+  "html.button.notificationCount": "🔔 {count}",
   "html.button.showStaysAndSearch": "Voir tous les hébergements et rechercher",
   "html.button.showAll": "Tout afficher",
   "html.button.searchAccommodation": "Rechercher un logement",
