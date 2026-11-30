@@ -193,3 +193,19 @@ test('search area selectors and empty-state messages exist in both locales', () 
     assert.ok(flattenKeys(fr).includes(key), 'French missing ' + key);
   }
 });
+
+test('owner export permissions, photo guidance and common action errors exist in both locales', () => {
+  const required = [
+    'message.registeredOwnerOnlyExport',
+    'message.ownerBookingDownloadPermission',
+    'owner.photosHelp',
+    'validation.photoFormatAndSize',
+    'validation.exportFormatUnsupported',
+    'error.unauthorizedAction',
+    'error.actionExecutionPrefix'
+  ];
+  for (const key of required) {
+    assert.ok(flattenKeys(ar).includes(key), 'Arabic missing ' + key);
+    assert.ok(flattenKeys(fr).includes(key), 'French missing ' + key);
+  }
+});

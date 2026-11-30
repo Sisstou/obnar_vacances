@@ -477,5 +477,22 @@
   "search.selectArea": "Choisir une zone",
   "search.allAreas": "Toutes les zones",
   "error.propertiesLoadMessage": "Impossible de charger les hébergements.",
-  "booking.noBookingsWithinCategory": "Aucune réservation dans cette catégorie."
+  "booking.noBookingsWithinCategory": "Aucune réservation dans cette catégorie.",
+  "message.adminDashboardRefreshing": "Vos autorisations d’administrateur ont été vérifiées. Actualisation du tableau de bord…",
+  "error.ownerVerificationApprovePrefix": "Impossible d’approuver la demande :",
+  "error.ownerVerificationRejectPrefix": "Impossible de refuser la demande :",
+  "validation.photoFormatAndSize": "Chaque photo doit être au format JPEG, PNG ou WebP et ne pas dépasser 5 Mo.",
+  "message.propertySubmittedForReview": "L’hébergement a été envoyé à l’administration pour examen.",
+  "error.propertySubmitPrefix": "Impossible d’envoyer l’hébergement :",
+  "validation.reasonMinLengthAlternate": "Veuillez saisir un motif clair d’au moins 3 caractères.",
+  "message.registeredOwnerOnlyExport": "Le téléchargement des réservations est réservé au propriétaire enregistré.",
+  "validation.exportFormatUnsupported": "Le format d’exportation n’est pas pris en charge.",
+  "message.ownerPropertiesEmpty": "Aucun hébergement n’est associé à votre compte.",
+  "message.ownerBookingDownloadPermission": "Le téléchargement est réservé au propriétaire de l’hébergement ou à l’administrateur principal.",
+  "validation.chooseValidYear": "Veuillez sélectionner une année valide.",
+  "message.allowPrintPopup": "Autorisez la fenêtre d’impression pour créer le fichier PDF.",
+  "error.unauthorizedAction": "Vous n’êtes pas autorisé à effectuer cette action.",
+  "validation.reasonRequired": "Un motif de refus doit être indiqué.",
+  "error.actionExecutionPrefix": "Impossible d’effectuer l’action :",
+  "owner.photosHelp": "Vous pouvez ajouter, supprimer et réorganiser les photos, ainsi que choisir la photo de couverture. Maximum 10 photos par hébergement et 5 Mo par photo."
 }

@@ -477,5 +477,22 @@
   "search.selectArea": "اختر المنطقة",
   "search.allAreas": "كل المناطق",
   "error.propertiesLoadMessage": "تعذر تحميل الإقامات.",
-  "booking.noBookingsWithinCategory": "لا توجد حجوزات ضمن هذه الفئة."
+  "booking.noBookingsWithinCategory": "لا توجد حجوزات ضمن هذه الفئة.",
+  "message.adminDashboardRefreshing": "تم التحقق من صلاحيات المدير. جارٍ تحديث بيانات اللوحة...",
+  "error.ownerVerificationApprovePrefix": "تعذر قبول الطلب:",
+  "error.ownerVerificationRejectPrefix": "تعذر رفض الطلب:",
+  "validation.photoFormatAndSize": "كل صورة يجب أن تكون JPEG أو PNG أو WebP وألا يتجاوز حجمها 5 ميغابايت.",
+  "message.propertySubmittedForReview": "تم إرسال الإقامة إلى الإدارة للمراجعة بنجاح.",
+  "error.propertySubmitPrefix": "تعذر إرسال الإقامة:",
+  "validation.reasonMinLengthAlternate": "اكتب سبباً واضحاً لا يقل عن 3 أحرف.",
+  "message.registeredOwnerOnlyExport": "تحميل الحجوزات متاح للمالك المسجل فقط.",
+  "validation.exportFormatUnsupported": "صيغة التصدير غير مدعومة.",
+  "message.ownerPropertiesEmpty": "لا توجد إقامات مرتبطة بحسابك.",
+  "message.ownerBookingDownloadPermission": "التنزيل متاح لمالك الإقامة أو المدير الرئيسي فقط.",
+  "validation.chooseValidYear": "يرجى اختيار سنة صحيحة.",
+  "message.allowPrintPopup": "اسمح بفتح نافذة الطباعة لإنشاء PDF.",
+  "error.unauthorizedAction": "غير مصرح لك بتنفيذ هذا الإجراء.",
+  "validation.reasonRequired": "يجب إدخال سبب واضح للرفض.",
+  "error.actionExecutionPrefix": "تعذر تنفيذ الإجراء:",
+  "owner.photosHelp": "يمكنك إضافة الصور أو حذفها أو ترتيبها وتحديد صورة الغلاف. الحد الأقصى 10 صور لكل إقامة، و5 ميغابايت للصورة."
 }
