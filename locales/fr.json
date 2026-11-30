@@ -428,7 +428,7 @@
   "cancellation.submitRequest": "Envoyer la demande d’annulation",
   "booking.noBookingsInThisCategory": "Aucune réservation dans cette catégorie.",
   "error.travelerBookingsLoadPrefix": "Impossible de charger vos réservations :",
-  "search.commissionPriceDatesInfo": "Sélectionnez les dates d’arrivée et de départ pour calculer le prix, commission de la plateforme incluse.",
+  "search.commissionPriceDatesInfo": "Sélectionnez les dates d’arrivée et de départ pour afficher le prix total.",
   "search.noPublishedProperties": "Aucun hébergement n’est actuellement proposé à la location. Les hébergements approuvés par l’administration apparaîtront ici.",
   "search.noResultsMessage": "Aucun hébergement correspondant n’a été trouvé.",
   "search.discoverProperty": "Cliquez pour découvrir l’hébergement et ses détails ←",
