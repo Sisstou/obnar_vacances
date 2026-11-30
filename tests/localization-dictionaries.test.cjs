@@ -33,10 +33,10 @@ test('every dictionary entry is a non-empty string', () => {
 });
 
 test('locale metadata declares the correct language and writing direction', () => {
-  assert.equal(ar.meta.languageName, 'العربية');
-  assert.equal(ar.meta.direction, 'rtl');
-  assert.equal(fr.meta.languageName, 'Français');
-  assert.equal(fr.meta.direction, 'ltr');
+  assert.equal(ar['meta.languageName'], 'العربية');
+  assert.equal(ar['meta.direction'], 'rtl');
+  assert.equal(fr['meta.languageName'], 'Français');
+  assert.equal(fr['meta.direction'], 'ltr');
 });
 
 test('stable key identifiers follow the agreed namespace convention', () => {
