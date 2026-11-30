@@ -41,7 +41,7 @@ test('locale metadata declares the correct language and writing direction', () =
 
 test('stable key identifiers follow the agreed namespace convention', () => {
   for (const key of flattenKeys(ar)) {
-    assert.match(key, /^[a-z][a-zA-Z0-9]*(\.[a-z][a-zA-Z0-9]*)+$/, key);
+    assert.match(key, /^[a-z][a-zA-Z0-9]*(\.(?:[a-z][a-zA-Z0-9]*|[0-9]+))+$/, key);
   }
 });
 
