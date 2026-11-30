@@ -145,3 +145,21 @@ test('notifications, owner workspace and cancellation policy copy exist in both 
     assert.ok(flattenKeys(fr).includes(key), 'French missing ' + key);
   }
 });
+
+test('booking, property and cancellation workspace labels exist in both locales', () => {
+  const required = [
+    'booking.noRequests',
+    'booking.paymentStatusLabel',
+    'cancellation.ownerCancellationRuleDetailed',
+    'cancellation.refundExecutionStatus',
+    'booking.firstNightDeposit',
+    'search.commissionPriceDatesInfo',
+    'property.openGoogleMaps',
+    'validation.checkoutAfterCheckin',
+    'validation.guestCountExceedsCapacity'
+  ];
+  for (const key of required) {
+    assert.ok(flattenKeys(ar).includes(key), 'Arabic missing ' + key);
+    assert.ok(flattenKeys(fr).includes(key), 'French missing ' + key);
+  }
+});
