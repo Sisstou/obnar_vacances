@@ -67,3 +67,11 @@ test('text translator preserves unknown content and Arabic locale text', () => {
   assert.equal(frTranslator.text('User supplied title'), 'User supplied title');
   assert.equal(arTranslator.text('شخص واحد'), 'شخص واحد');
 });
+
+test('text translator handles dynamic remaining-photo limits', () => {
+  const t = createTranslator({ ar, fr }, 'fr');
+  assert.equal(
+    t.text('يمكنك إضافة 3 صورة فقط لهذه الإقامة.'),
+    'Vous ne pouvez ajouter que 3 photo(s) à cet hébergement.'
+  );
+});

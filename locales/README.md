@@ -5,7 +5,7 @@ This directory contains the initial reviewed Arabic/French key set for the futur
 - ar.json: Arabic source language (RTL).
 - fr.json: French translation (LTR).
 - Both files are data only. They are not loaded by index.html or staging.html in this phase.
-- The current starter dictionaries contain 676 matching keys, including the extracted static headings, form labels and button captions. Dynamic UI messages are still being inventoried and translated in contextual batches.
+- The current starter dictionaries contain 678 matching keys, including the extracted static headings, form labels and button captions. Dynamic UI messages are still being inventoried and translated in contextual batches.
 - This is a starter inventory, not a claim that every visible string or dynamic message has been catalogued.
 - Add keys in both files together. Keep identifiers stable and never translate database enum values, RPC names, role identifiers, or user-entered content.
 
