@@ -48,6 +48,8 @@ jobs:
         run: node --test tests/localization-message-coverage.test.cjs
       - name: Run localization policy quarantine tests
         run: node --test tests/localization-policy-quarantine.test.cjs
+      - name: Run dynamic DOM text coverage tests
+        run: node --test tests/localization-dom-coverage.test.cjs
 
   # Production deployment runs only for main pushes and only after tests pass.
   deploy:
