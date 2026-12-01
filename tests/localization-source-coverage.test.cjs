@@ -50,3 +50,15 @@ test('Arabic placeholders, titles, accessible names and image alternatives have 
     }
   }
 });
+
+test('legacy commission-inclusive price wording stays out of visitor-facing hints', () => {
+  const legacy = "اختر تاريخ الوصول والمغادرة لاحتساب السعر شاملاً عمولة المنصة.";
+  const replacement = ar['search.priceCalculationHint'];
+  assert.ok(replacement, 'The neutral price-calculation hint must be translated.');
+  assert.notEqual(replacement, legacy);
+  for (const file of htmlFiles) {
+    const source = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+    assert.equal(source.includes(legacy), false, file + ' still contains the retired commission wording.');
+    assert.equal(source.includes(replacement), true, file + ' is missing the neutral price-calculation hint.');
+  }
+});
