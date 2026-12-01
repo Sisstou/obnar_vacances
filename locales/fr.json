@@ -676,5 +676,6 @@
   "aria.searchMaxPrice": "Prix maximum par nuit en dinars",
   "error.ownerBookingsElementMissing": "L’élément des demandes de réservation du propriétaire est introuvable.",
   "error.ownerBookingsElementMissingRaw": "L’élément ownerBookings est introuvable.",
-  "validation.propertyPhotoRemainingLimit": "Vous ne pouvez ajouter que {count} photo(s) à cet hébergement."
+  "validation.propertyPhotoRemainingLimit": "Vous ne pouvez ajouter que {count} photo(s) à cet hébergement.",
+  "search.priceCalculationHint": "Sélectionnez les dates d’arrivée et de départ pour calculer le prix total."
 }
