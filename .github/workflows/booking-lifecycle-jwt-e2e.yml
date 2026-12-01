@@ -3,10 +3,6 @@ name: Booking lifecycle JWT end-to-end tests
 on:
   # Manual runs are for authorized maintainers; the job below rejects non-main dispatch refs.
   workflow_dispatch:
-  # Dedicated trusted test branch only; do not execute secret-bearing tests for pull requests.
-  push:
-    branches:
-      - test/booking-lifecycle-jwt-e2e
 
 permissions:
   contents: read
