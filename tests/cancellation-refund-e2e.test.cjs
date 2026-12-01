@@ -142,7 +142,7 @@ async function createFixture(label, checkInOffset, travelerId, ownerId) {
       payment_status: 'verified',
       payment_verified_at: new Date().toISOString(),
       refund_status: 'not_applicable',
-      is_test: false,
+      is_test: true,
     }],
   });
   assert.ok(Array.isArray(bookingRows) && bookingRows[0]?.id, 'Could not create temporary Staging booking');
