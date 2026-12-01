@@ -107,6 +107,13 @@ async function createBooking(propertyId, startOffset, guests = 2) {
   });
   assert.ok(typeof id === 'string' && id.length > 20, 'create_booking did not return a booking UUID');
   created.bookings.push(id);
+  // Mark this fixture as test data so it cannot enter launch statistics or exports.
+  await request('bookings?id=eq.' + id, {
+    method: 'PATCH', service: true, body: { is_test: true },
+  });
+  const tagged = await request('bookings?select=id,is_test&id=eq.' + id, { service: true });
+  assert.equal(tagged.length, 1, 'Created booking fixture could not be re-read');
+  assert.equal(tagged[0].is_test, true, 'Created booking fixture was not isolated as test data');
   return id;
 }
 async function uploadSyntheticReceipt(bookingId, attempt) {
