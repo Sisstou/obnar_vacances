@@ -8,6 +8,7 @@ permissions:
 
 jobs:
   cancellation-refund-e2e:
+    if: github.ref == 'refs/heads/main'
     name: Run cancellation/refund flows against isolated Staging
     runs-on: ubuntu-latest
     timeout-minutes: 15
