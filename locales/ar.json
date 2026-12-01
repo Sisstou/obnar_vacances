@@ -676,5 +676,6 @@
   "aria.searchMaxPrice": "السعر الأقصى بالدينار لليلة",
   "error.ownerBookingsElementMissing": "لم يتم العثور على عنصر طلبات حجوزات المالك.",
   "error.ownerBookingsElementMissingRaw": "لم يتم العثور على عنصر ownerBookings",
-  "validation.propertyPhotoRemainingLimit": "يمكنك إضافة {count} صورة فقط لهذه الإقامة."
+  "validation.propertyPhotoRemainingLimit": "يمكنك إضافة {count} صورة فقط لهذه الإقامة.",
+  "search.priceCalculationHint": "اختر تاريخ الوصول والمغادرة لاحتساب السعر الإجمالي."
 }
