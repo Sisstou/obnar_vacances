@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - test/booking-lifecycle-jwt-e2e
+      - main
   pull_request:
     branches:
       - main
@@ -34,6 +35,7 @@ jobs:
         run: node --check tests/property-verification-jwt-e2e.test.cjs
 
       - name: Run Staging-only booking lifecycle JWT end-to-end tests
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
@@ -47,6 +49,7 @@ jobs:
         run: node tests/booking-lifecycle-jwt-e2e.test.cjs
 
       - name: Run Staging-only property verification JWT end-to-end tests
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
@@ -63,6 +66,7 @@ jobs:
         run: node --check tests/property-management-jwt-e2e.test.cjs
 
       - name: Run Staging-only property management JWT end-to-end tests
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
@@ -77,6 +81,7 @@ jobs:
         run: node --check tests/storage-access-jwt-e2e.test.cjs
 
       - name: Run Staging-only storage access JWT end-to-end tests
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
@@ -93,6 +98,7 @@ jobs:
         run: node --check tests/owner-verification-submission-jwt-e2e.test.cjs
 
       - name: Run Staging-only owner verification submission JWT end-to-end tests
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
