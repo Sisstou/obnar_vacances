@@ -176,6 +176,14 @@ These sets overlap and require manual review. Dynamic copy should be grouped by 
 
 ## 5. Current coverage status
 
-The current dictionaries contain 678 matching keys: 190 keys for static headings, destinations, form labels and button captions, plus 488 reviewed UI strings including placeholders, accessible names and image alternatives across authentication, owner verification, property management, booking, cancellation and administration. This is not yet a complete translation of the inventories above; additional dynamic message candidates still require contextual review.
+The current dictionaries contain 679 matching keys: 190 keys for static headings, destinations, form labels and button captions, plus 488 reviewed UI strings including placeholders, accessible names and image alternatives across authentication, owner verification, property management, booking, cancellation and administration. This is not yet a complete translation of the inventories above; additional dynamic message candidates still require contextual review.
 
 **Next safe task:** expand the dictionaries in feature-sized batches and add tests for each batch. Do not wire dictionaries into index.html or staging.html until message inventory and translation review are sufficiently complete.
+
+
+## 6. Follow-up copy correction on the localization branch
+
+- Added the shared key `search.priceCalculationHint` in Arabic and French.
+- Replaced the old visitor-facing wording that said the calculated price was "including the platform commission" with a neutral total-price calculation hint in both `index.html` and `staging.html`.
+- Added a regression assertion that prevents the retired wording from returning and checks both site variants use the replacement.
+- This is copy-only: no commission amount, booking calculation, payment flow, or business rule was changed.
