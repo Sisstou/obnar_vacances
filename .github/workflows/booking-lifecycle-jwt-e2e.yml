@@ -36,6 +36,9 @@ jobs:
       - name: Validate cancellation/refund test script syntax
         run: node --check tests/cancellation-refund-e2e.test.cjs
 
+      - name: Validate role security test script syntax
+        run: node --check tests/role-security.test.cjs
+
       - name: Run Staging-only booking lifecycle JWT end-to-end tests
         if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         env:
