@@ -1,20 +1,15 @@
 name: Booking lifecycle JWT end-to-end tests
 
 on:
+  # Secret-bearing Staging tests are manually dispatched from main only.
   workflow_dispatch:
-  push:
-    branches:
-      - test/booking-lifecycle-jwt-e2e
-  pull_request:
-    branches:
-      - main
-    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
 
 jobs:
   booking-lifecycle-e2e:
+    if: github.ref == 'refs/heads/main'
     name: Run booking lifecycle flows against isolated Staging
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -40,7 +35,6 @@ jobs:
         run: node --check tests/role-security.test.cjs
 
       - name: Run Staging-only booking lifecycle JWT end-to-end tests
-        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
@@ -54,7 +48,6 @@ jobs:
         run: node tests/booking-lifecycle-jwt-e2e.test.cjs
 
       - name: Run Staging-only property verification JWT end-to-end tests
-        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
@@ -71,7 +64,6 @@ jobs:
         run: node --check tests/property-management-jwt-e2e.test.cjs
 
       - name: Run Staging-only property management JWT end-to-end tests
-        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
@@ -86,7 +78,6 @@ jobs:
         run: node --check tests/storage-access-jwt-e2e.test.cjs
 
       - name: Run Staging-only storage access JWT end-to-end tests
-        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
@@ -103,7 +94,6 @@ jobs:
         run: node --check tests/owner-verification-submission-jwt-e2e.test.cjs
 
       - name: Run Staging-only owner verification submission JWT end-to-end tests
-        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
