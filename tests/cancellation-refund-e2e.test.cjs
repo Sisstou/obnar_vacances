@@ -199,6 +199,31 @@ async function cleanup() {
   }
 }
 
+let cleanupPromise;
+function cleanupOnce() {
+  if (!cleanupPromise) cleanupPromise = cleanup();
+  return cleanupPromise;
+}
+
+// GitHub cancellation/timeout normally sends SIGINT or SIGTERM before hard termination.
+// Attempt the same exact-ID Staging cleanup on those graceful shutdown signals.
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  process.once(signal, () => {
+    console.error('SHUTDOWN: received ' + signal + '; attempting Staging fixture cleanup.');
+    process.exitCode = 1;
+    cleanupOnce().then(
+      () => {
+        console.log('CLEANUP: temporary Staging fixtures and related history/notifications deleted.');
+        process.exit(1);
+      },
+      (error) => {
+        console.error('CLEANUP FAILURE during shutdown: manual Staging cleanup may be required:', error.message);
+        process.exit(1);
+      },
+    );
+  });
+}
+
 async function main() {
   // Validate the privileged key and known Staging identities before creating any fixtures.
   const adminRows = await request('platform_admins?select=user_id,is_main_admin&user_id=eq.' + USERS.admin, { service: true });
@@ -370,7 +395,7 @@ main()
   })
   .finally(async () => {
     try {
-      await cleanup();
+      await cleanupOnce();
       console.log('CLEANUP: temporary Staging fixtures and related history/notifications deleted.');
     } catch (error) {
       console.error('CLEANUP FAILURE: manual Staging cleanup may be required:', error.message);
