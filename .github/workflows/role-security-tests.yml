@@ -20,6 +20,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Validate role test script syntax
+        run: node --check tests/role-security.test.cjs
+
       - name: Run isolated role checks
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
