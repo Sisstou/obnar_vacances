@@ -10,7 +10,11 @@ for (const key of required) {
   assert.ok(process.env[key], `Missing GitHub Actions secret: ${key}`);
 }
 
+const STAGING_PROJECT_REF = 'rhxeclddohpwtpzkruzm';
 const base = process.env.SUPABASE_URL.replace(/\/$/, '');
+const parsedUrl = new URL(base);
+assert.equal(parsedUrl.hostname, STAGING_PROJECT_REF + '.supabase.co',
+  'Refusing to run: SUPABASE_URL is not the dedicated Staging project');
 const anonKey = process.env.SUPABASE_ANON_KEY;
 
 async function signIn(email, password) {
