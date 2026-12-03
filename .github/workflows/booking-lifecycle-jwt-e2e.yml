@@ -3,9 +3,9 @@ name: Booking lifecycle JWT end-to-end tests
 on:
   # Pull requests run syntax validation only; no Staging secrets are exposed.
   pull_request:
-    branches: ["main"]
+    branches: ["main", "security/review-base-20261128"]
   # Privileged Staging tests are manually dispatched from main only.
-workflow_dispatch:
+  workflow_dispatch:
     inputs:
       confirm_staging_only:
         description: "Confirm this workflow targets the isolated OBNAR VACANCES Staging project only"
