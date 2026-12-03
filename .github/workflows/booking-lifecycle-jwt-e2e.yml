@@ -53,7 +53,7 @@ jobs:
         run: node --check tests/owner-verification-submission-jwt-e2e.test.cjs
 
   booking-lifecycle-e2e:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: inputs.confirm_staging_only == true && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     name: Run booking lifecycle flows against isolated Staging
     runs-on: ubuntu-latest
     timeout-minutes: 15
