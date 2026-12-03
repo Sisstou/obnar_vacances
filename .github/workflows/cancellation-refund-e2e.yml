@@ -2,21 +2,28 @@ name: Cancellation and refund JWT end-to-end tests
 
 on:
   workflow_dispatch:
+    inputs:
+      confirm_staging_only:
+        description: "Confirm this workflow targets the isolated OBNAR VACANCES Staging project only"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   cancellation-refund-e2e:
+    if: inputs.confirm_staging_only == true && github.ref == 'refs/heads/main'
     name: Run cancellation/refund flows against isolated Staging
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
 

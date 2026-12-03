@@ -1,29 +1,68 @@
 name: Booking lifecycle JWT end-to-end tests
 
 on:
-  workflow_dispatch:
-  push:
-    branches:
-      - test/booking-lifecycle-jwt-e2e
+  # Pull requests run syntax validation only; no Staging secrets are exposed.
   pull_request:
-    branches:
-      - main
-    types: [opened, synchronize, reopened]
+    branches: ["main", "security/review-base-20261128"]
+  # Privileged Staging tests are manually dispatched from main only.
+  workflow_dispatch:
+    inputs:
+      confirm_staging_only:
+        description: "Confirm this workflow targets the isolated OBNAR VACANCES Staging project only"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
+  validate-test-syntax:
+    if: github.event_name == 'pull_request'
+    name: Validate booking test scripts (no secrets)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Validate booking test script syntax
+        run: node --check tests/booking-lifecycle-jwt-e2e.test.cjs
+
+      - name: Validate property verification test script syntax
+        run: node --check tests/property-verification-jwt-e2e.test.cjs
+
+      - name: Validate cancellation/refund test script syntax
+        run: node --check tests/cancellation-refund-e2e.test.cjs
+
+      - name: Validate role security test script syntax
+        run: node --check tests/role-security.test.cjs
+
+      - name: Validate property management test script syntax
+        run: node --check tests/property-management-jwt-e2e.test.cjs
+
+      - name: Validate storage access test script syntax
+        run: node --check tests/storage-access-jwt-e2e.test.cjs
+
+      - name: Validate owner verification submission test script syntax
+        run: node --check tests/owner-verification-submission-jwt-e2e.test.cjs
+
   booking-lifecycle-e2e:
+    if: inputs.confirm_staging_only == true && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     name: Run booking lifecycle flows against isolated Staging
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
 
@@ -32,6 +71,12 @@ jobs:
 
       - name: Validate property verification test script syntax
         run: node --check tests/property-verification-jwt-e2e.test.cjs
+
+      - name: Validate cancellation/refund test script syntax
+        run: node --check tests/cancellation-refund-e2e.test.cjs
+
+      - name: Validate role security test script syntax
+        run: node --check tests/role-security.test.cjs
 
       - name: Run Staging-only booking lifecycle JWT end-to-end tests
         env:

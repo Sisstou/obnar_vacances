@@ -116,10 +116,16 @@ main().catch(e=>{console.error('FAIL:',e.message);process.exitCode=1;}).finally(
   try{await api('properties?id=eq.'+fixture.propertyId,{method:'DELETE',admin:true});}catch(e){console.error('Property cleanup failed:',e.message);process.exitCode=1;}
  }
  if(fixture.ownerDocPath){
-  try{await fetch(base+'/storage/v1/object/owner-documents',{method:'DELETE',headers:{apikey:service,Authorization:'Bearer '+service,'content-type':'application/json'},body:JSON.stringify({prefixes:[fixture.ownerDocPath]})});}catch(e){console.error('Owner document cleanup failed:',e.message);process.exitCode=1;}
+  try{
+   const r=await fetch(base+'/storage/v1/object/owner-documents',{method:'DELETE',headers:{apikey:service,Authorization:'Bearer '+service,'content-type':'application/json'},body:JSON.stringify({prefixes:[fixture.ownerDocPath]})});
+   if(!r.ok && r.status!==404) throw new Error('HTTP '+r.status);
+  }catch(e){console.error('Owner document cleanup failed:',e.message);process.exitCode=1;}
  }
  if(fixture.propertyPath){
-  try{await fetch(base+'/storage/v1/object/property-images',{method:'DELETE',headers:{apikey:service,Authorization:'Bearer '+service,'content-type':'application/json'},body:JSON.stringify({prefixes:[fixture.propertyPath]})});}catch(e){console.error('Property image cleanup failed:',e.message);process.exitCode=1;}
+  try{
+   const r=await fetch(base+'/storage/v1/object/property-images',{method:'DELETE',headers:{apikey:service,Authorization:'Bearer '+service,'content-type':'application/json'},body:JSON.stringify({prefixes:[fixture.propertyPath]})});
+   if(!r.ok && r.status!==404) throw new Error('HTTP '+r.status);
+  }catch(e){console.error('Property image cleanup failed:',e.message);process.exitCode=1;}
  }
  console.log('CLEANUP: synthetic Staging storage objects and property fixture cleanup attempted.');
 });
