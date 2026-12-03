@@ -1,14 +1,20 @@
 name: Role security tests
 
 on:
-  workflow_dispatch:
+workflow_dispatch:
+    inputs:
+      confirm_staging_only:
+        description: "Confirm this workflow targets the isolated OBNAR VACANCES Staging project only"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   jwt-role-tests:
-    if: github.ref == 'refs/heads/main'
+    if: inputs.confirm_staging_only == true && github.ref == 'refs/heads/main'
     name: Verify traveler, owner, and admin JWT permissions
     runs-on: ubuntu-latest
     timeout-minutes: 10
