@@ -1,0 +1,42 @@
+name: Staging E2E static validation
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "tests/booking-lifecycle-jwt-e2e.test.cjs"
+      - "tests/property-verification-jwt-e2e.test.cjs"
+      - "tests/property-management-jwt-e2e.test.cjs"
+      - "tests/storage-access-jwt-e2e.test.cjs"
+      - "tests/owner-verification-submission-jwt-e2e.test.cjs"
+      - "tests/cancellation-refund-e2e.test.cjs"
+      - ".github/workflows/booking-lifecycle-jwt-e2e.yml"
+      - ".github/workflows/cancellation-refund-e2e.yml"
+      - ".github/workflows/staging-e2e-static-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    name: Validate Staging E2E JavaScript syntax (no secrets, no network)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out pull request source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check privileged E2E test scripts
+        run: |
+          node --check tests/booking-lifecycle-jwt-e2e.test.cjs
+          node --check tests/property-verification-jwt-e2e.test.cjs
+          node --check tests/property-management-jwt-e2e.test.cjs
+          node --check tests/storage-access-jwt-e2e.test.cjs
+          node --check tests/owner-verification-submission-jwt-e2e.test.cjs
+          node --check tests/cancellation-refund-e2e.test.cjs
