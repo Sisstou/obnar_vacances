@@ -1,7 +1,7 @@
 name: Role security tests
 
 on:
-workflow_dispatch:
+  workflow_dispatch:
     inputs:
       confirm_staging_only:
         description: "Confirm this workflow targets the isolated OBNAR VACANCES Staging project only"
