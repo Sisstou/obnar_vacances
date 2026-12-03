@@ -151,6 +151,29 @@ async function cleanup() {
     await request('properties?id=eq.' + id, { method: 'DELETE', service: true });
   }
 }
+let cleanupPromise;
+function cleanupOnce() {
+  if (!cleanupPromise) cleanupPromise = cleanup();
+  return cleanupPromise;
+}
+
+// Attempt exact-ID fixture cleanup when the runner receives a graceful shutdown signal.
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  process.once(signal, () => {
+    console.error('SHUTDOWN: received ' + signal + '; attempting Staging fixture cleanup.');
+    cleanupOnce().then(
+      () => {
+        console.log('CLEANUP: temporary Staging fixtures and related history/notifications deleted.');
+        process.exit(1);
+      },
+      (error) => {
+        console.error('CLEANUP FAILURE during shutdown: manual Staging cleanup may be required:', error.message);
+        process.exit(1);
+      },
+    );
+  });
+}
+
 async function main() {
   const admins = await request('platform_admins?select=user_id,is_main_admin&user_id=eq.' + USERS.admin, { service: true });
   assert.equal(admins.length, 1);
@@ -284,7 +307,7 @@ main()
   })
   .finally(async () => {
     try {
-      await cleanup();
+      await cleanupOnce();
       console.log('CLEANUP: temporary Staging properties, bookings, notifications, and synthetic receipts deleted.');
     } catch (error) {
       console.error('CLEANUP FAILURE: manual Staging cleanup may be required:', error.message);
