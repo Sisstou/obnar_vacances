@@ -8,3 +8,13 @@ updates:
     labels:
       - "dependencies"
       - "security"
+
+  - package-ecosystem: "npm"
+    directory: "/mobile"
+    target-branch: "mobile-app"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "security"
