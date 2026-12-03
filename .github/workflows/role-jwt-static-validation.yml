@@ -1,0 +1,30 @@
+name: Role JWT test static validation
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "tests/role-security-jwt-readonly.test.cjs"
+      - ".github/workflows/staging-role-jwt-readonly.yml"
+      - ".github/workflows/role-jwt-static-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    name: Validate role JWT test syntax (no secrets, no network)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out pull request source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check role security test syntax
+        run: node --check tests/role-security-jwt-readonly.test.cjs
