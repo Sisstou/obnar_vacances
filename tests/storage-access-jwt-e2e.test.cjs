@@ -7,7 +7,7 @@ const TRAVELER_ID='c0a51947-db42-49f5-b215-74f8f6cc186b';
 const ADMIN_ID='7d223c09-1df3-4438-ab55-9caa92eaefc2';
 const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/a4sAAAAASUVORK5CYII=','base64');
 for(const k of ['SUPABASE_URL','SUPABASE_ANON_KEY','SUPABASE_SERVICE_ROLE_KEY','OWNER_EMAIL','OWNER_PASSWORD','TRAVELER_EMAIL','TRAVELER_PASSWORD','ADMIN_EMAIL','ADMIN_PASSWORD']) assert.ok(process.env[k],'Missing secret '+k);
-const base=process.env.SUPABASE_URL.replace(/\\/$/,'');
+const base=process.env.SUPABASE_URL.replace(/\/$/,'');
 assert.equal(new URL(base).hostname,REF+'.supabase.co','Refusing non-Staging target');
 const anon=process.env.SUPABASE_ANON_KEY, service=process.env.SUPABASE_SERVICE_ROLE_KEY;
 async function login(email,password){
