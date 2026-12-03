@@ -1,6 +1,10 @@
 name: Staging authenticated role security (no application-data writes)
 
 on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/staging-role-jwt-readonly.yml"
   workflow_dispatch:
     inputs:
       confirm_staging_only:
@@ -12,26 +16,42 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: obnar-staging-privileged-e2e
+  cancel-in-progress: false
+
 jobs:
-  authenticated-role-security:
-    if: inputs.confirm_staging_only == true
+  validate-test-syntax:
+    if: github.event_name == 'pull_request'
+    name: Validate pinned readonly test syntax (no secrets)
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 5
     steps:
       - name: Check out the reviewed PR #23 test revision
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          # Pin the exact reviewed test revision; do not execute mutable branch contents.
           ref: 9a987e4e20c4f708cf956eb03b08c6950067bb2c
-
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
-
-      - name: Validate test script syntax
+      - name: Validate readonly test syntax
         run: node --check tests/role-security-jwt-readonly.test.cjs
 
+  authenticated-role-security:
+    if: inputs.confirm_staging_only == true && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment: staging-security-tests
+    steps:
+      - name: Check out the reviewed PR #23 test revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: 9a987e4e20c4f708cf956eb03b08c6950067bb2c
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
       - name: Verify authenticated role authorization against Staging (no application-data writes)
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
