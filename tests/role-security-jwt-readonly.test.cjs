@@ -174,32 +174,15 @@ async function main() {
   await expectRows('Admin can read draft image metadata', adminImage, 1,
     row => row.id === FIXTURES.draftImage && row.property_id === FIXTURES.draftProperty);
 
-  // These POST requests are authorization-denial probes, not read operations.
-  // The RPC must stop at its explicit main-admin guard before looking up the booking ID.
-  // No successful application-data mutation is intended or expected.
-  const forbiddenCalls = [
-    ['Traveler', traveler.token],
-    ['Owner', owner.token],
-  ];
-  for (const [label, token] of forbiddenCalls) {
-    const result = await rpc(token, 'admin_review_owner_booking', {
-      p_booking_id: '00000000-0000-0000-0000-000000000000',
-      p_action: 'approve',
-      p_reason: 'read-only JWT authorization check',
-    });
-    assert.equal(result.ok, false, `${label}: unauthorized admin RPC unexpectedly succeeded.`);
-    assert.equal(
-      result.data?.message,
-      'غير مصرح: المدير الرئيسي فقط',
-      `${label}: RPC failed for a reason other than the explicit main-admin authorization guard.`,
-    );
-  }
+  // The admin_review_owner_booking RPC is intentionally not called here.
+  // Its deployed definition has not yet been reviewed from an authoritative source.
+  // Keep this role test limited to identity, RLS reads, and the is_main_admin status helper.
 
   console.log('PASS: all three credentials resolve to the expected Staging test accounts.');
   console.log('PASS: traveler and owner can read only their own profile; cross-profile reads return zero rows.');
   console.log('PASS: only the configured admin account has main-admin status.');
   console.log('PASS: draft property and image metadata are visible only to the owner and main admin.');
-  console.log('PASS: traveler and owner are rejected by the explicit admin RPC authorization guard.');
+  console.log('PASS: main-admin status is restricted to the configured administrator account.');
   console.log('RESULT: all authenticated role authorization checks passed; no application-data writes were intended.');
 }
 
