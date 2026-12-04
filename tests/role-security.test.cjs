@@ -1,3 +1,9 @@
+// RETIRED SAFETY HOLD: this legacy test calls admin_review_owner_booking and
+// admin_review_payment_receipt without an authoritative review of their deployed
+// SQL authorization guards. Use tests/role-security-jwt-readonly.test.cjs instead.
+// Do not remove this guard until the RPC definitions have been reviewed.
+throw new Error('Legacy role-security test is disabled pending RPC definition review.');
+
 const assert = require('node:assert/strict');
 
 const required = [

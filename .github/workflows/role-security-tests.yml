@@ -1,33 +1,28 @@
-name: Role security tests
+name: Legacy role security test syntax validation
 
 on:
-  workflow_dispatch:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "tests/role-security.test.cjs"
+      - ".github/workflows/role-security-tests.yml"
 
 permissions:
   contents: read
 
 jobs:
-  jwt-role-tests:
-    name: Verify traveler, owner, and admin JWT permissions
+  syntax-only:
+    name: Validate retired test syntax without secrets or network
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+      - name: Check out pull request source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
 
-      - name: Run isolated role checks
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-          TRAVELER_EMAIL: ${{ secrets.TRAVELER_EMAIL }}
-          TRAVELER_PASSWORD: ${{ secrets.TRAVELER_PASSWORD }}
-          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
-          OWNER_PASSWORD: ${{ secrets.OWNER_PASSWORD }}
-          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
-          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
-        run: node tests/role-security.test.cjs
+      - name: Check JavaScript syntax only
+        run: node --check tests/role-security.test.cjs
