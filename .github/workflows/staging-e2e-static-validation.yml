@@ -14,7 +14,6 @@ on:
       - "tests/role-security.test.cjs"
       - "tests/role-security-jwt-readonly.test.cjs"
       - "tests/unapproved-property-anon-http.test.cjs"
-      - "tests/role-security-jwt-readonly.test.cjs"
       - ".github/workflows/booking-lifecycle-jwt-e2e.yml"
       - ".github/workflows/cancellation-refund-e2e.yml"
       - ".github/workflows/staging-e2e-static-validation.yml"
