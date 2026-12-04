@@ -63,18 +63,8 @@ jobs:
           test -n "$ADMIN_PASSWORD"
           test "$SUPABASE_URL" = "https://rhxeclddohpwtpzkruzm.supabase.co"
 
-      - name: Run Staging-only booking lifecycle JWT end-to-end tests
-        env:
-          SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
-          TRAVELER_EMAIL: ${{ secrets.STAGING_TRAVELER_EMAIL }}
-          TRAVELER_PASSWORD: ${{ secrets.STAGING_TRAVELER_PASSWORD }}
-          OWNER_EMAIL: ${{ secrets.STAGING_OWNER_EMAIL }}
-          OWNER_PASSWORD: ${{ secrets.STAGING_OWNER_PASSWORD }}
-          ADMIN_EMAIL: ${{ secrets.STAGING_ADMIN_EMAIL }}
-          ADMIN_PASSWORD: ${{ secrets.STAGING_ADMIN_PASSWORD }}
-        run: node tests/booking-lifecycle-jwt-e2e.test.cjs
+      # Disabled until booking test fixtures can be created atomically as is_test=true.
+      # Syntax validation remains enabled in staging-e2e-static-validation.yml.
 
       - name: Run Staging-only property verification JWT end-to-end tests
         env:
