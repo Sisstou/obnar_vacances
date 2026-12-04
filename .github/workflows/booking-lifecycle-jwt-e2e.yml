@@ -40,30 +40,53 @@ jobs:
       - name: Validate property verification test script syntax
         run: node --check tests/property-verification-jwt-e2e.test.cjs
 
+      - name: Verify protected Staging environment configuration
+        env:
+          SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          TRAVELER_EMAIL: ${{ secrets.STAGING_TRAVELER_EMAIL }}
+          TRAVELER_PASSWORD: ${{ secrets.STAGING_TRAVELER_PASSWORD }}
+          OWNER_EMAIL: ${{ secrets.STAGING_OWNER_EMAIL }}
+          OWNER_PASSWORD: ${{ secrets.STAGING_OWNER_PASSWORD }}
+          ADMIN_EMAIL: ${{ secrets.STAGING_ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.STAGING_ADMIN_PASSWORD }}
+        run: |
+          test -n "$SUPABASE_URL"
+          test -n "$SUPABASE_ANON_KEY"
+          test -n "$SUPABASE_SERVICE_ROLE_KEY"
+          test -n "$TRAVELER_EMAIL"
+          test -n "$TRAVELER_PASSWORD"
+          test -n "$OWNER_EMAIL"
+          test -n "$OWNER_PASSWORD"
+          test -n "$ADMIN_EMAIL"
+          test -n "$ADMIN_PASSWORD"
+          test "$SUPABASE_URL" = "https://rhxeclddohpwtpzkruzm.supabase.co"
+
       - name: Run Staging-only booking lifecycle JWT end-to-end tests
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          TRAVELER_EMAIL: ${{ secrets.TRAVELER_EMAIL }}
-          TRAVELER_PASSWORD: ${{ secrets.TRAVELER_PASSWORD }}
-          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
-          OWNER_PASSWORD: ${{ secrets.OWNER_PASSWORD }}
-          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
-          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          TRAVELER_EMAIL: ${{ secrets.STAGING_TRAVELER_EMAIL }}
+          TRAVELER_PASSWORD: ${{ secrets.STAGING_TRAVELER_PASSWORD }}
+          OWNER_EMAIL: ${{ secrets.STAGING_OWNER_EMAIL }}
+          OWNER_PASSWORD: ${{ secrets.STAGING_OWNER_PASSWORD }}
+          ADMIN_EMAIL: ${{ secrets.STAGING_ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.STAGING_ADMIN_PASSWORD }}
         run: node tests/booking-lifecycle-jwt-e2e.test.cjs
 
       - name: Run Staging-only property verification JWT end-to-end tests
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          TRAVELER_EMAIL: ${{ secrets.TRAVELER_EMAIL }}
-          TRAVELER_PASSWORD: ${{ secrets.TRAVELER_PASSWORD }}
-          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
-          OWNER_PASSWORD: ${{ secrets.OWNER_PASSWORD }}
-          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
-          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          TRAVELER_EMAIL: ${{ secrets.STAGING_TRAVELER_EMAIL }}
+          TRAVELER_PASSWORD: ${{ secrets.STAGING_TRAVELER_PASSWORD }}
+          OWNER_EMAIL: ${{ secrets.STAGING_OWNER_EMAIL }}
+          OWNER_PASSWORD: ${{ secrets.STAGING_OWNER_PASSWORD }}
+          ADMIN_EMAIL: ${{ secrets.STAGING_ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.STAGING_ADMIN_PASSWORD }}
         run: node tests/property-verification-jwt-e2e.test.cjs
 
       - name: Validate property management test script syntax
@@ -71,13 +94,13 @@ jobs:
 
       - name: Run Staging-only property management JWT end-to-end tests
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
-          OWNER_PASSWORD: ${{ secrets.OWNER_PASSWORD }}
-          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
-          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          OWNER_EMAIL: ${{ secrets.STAGING_OWNER_EMAIL }}
+          OWNER_PASSWORD: ${{ secrets.STAGING_OWNER_PASSWORD }}
+          ADMIN_EMAIL: ${{ secrets.STAGING_ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.STAGING_ADMIN_PASSWORD }}
         run: node tests/property-management-jwt-e2e.test.cjs
 
       - name: Validate storage access test script syntax
@@ -85,15 +108,15 @@ jobs:
 
       - name: Run Staging-only storage access JWT end-to-end tests
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
-          OWNER_PASSWORD: ${{ secrets.OWNER_PASSWORD }}
-          TRAVELER_EMAIL: ${{ secrets.TRAVELER_EMAIL }}
-          TRAVELER_PASSWORD: ${{ secrets.TRAVELER_PASSWORD }}
-          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
-          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          OWNER_EMAIL: ${{ secrets.STAGING_OWNER_EMAIL }}
+          OWNER_PASSWORD: ${{ secrets.STAGING_OWNER_PASSWORD }}
+          TRAVELER_EMAIL: ${{ secrets.STAGING_TRAVELER_EMAIL }}
+          TRAVELER_PASSWORD: ${{ secrets.STAGING_TRAVELER_PASSWORD }}
+          ADMIN_EMAIL: ${{ secrets.STAGING_ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.STAGING_ADMIN_PASSWORD }}
         run: node tests/storage-access-jwt-e2e.test.cjs
 
       - name: Validate owner verification submission test script syntax
@@ -101,11 +124,11 @@ jobs:
 
       - name: Run Staging-only owner verification submission JWT end-to-end tests
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          TRAVELER_EMAIL: ${{ secrets.TRAVELER_EMAIL }}
-          TRAVELER_PASSWORD: ${{ secrets.TRAVELER_PASSWORD }}
-          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
-          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          TRAVELER_EMAIL: ${{ secrets.STAGING_TRAVELER_EMAIL }}
+          TRAVELER_PASSWORD: ${{ secrets.STAGING_TRAVELER_PASSWORD }}
+          ADMIN_EMAIL: ${{ secrets.STAGING_ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.STAGING_ADMIN_PASSWORD }}
         run: node tests/owner-verification-submission-jwt-e2e.test.cjs
