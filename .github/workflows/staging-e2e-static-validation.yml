@@ -11,6 +11,7 @@ on:
       - "tests/storage-access-jwt-e2e.test.cjs"
       - "tests/owner-verification-submission-jwt-e2e.test.cjs"
       - "tests/cancellation-refund-e2e.test.cjs"
+      - "tests/role-security-jwt-readonly.test.cjs"
       - ".github/workflows/booking-lifecycle-jwt-e2e.yml"
       - ".github/workflows/cancellation-refund-e2e.yml"
       - ".github/workflows/staging-e2e-static-validation.yml"
