@@ -14,6 +14,7 @@ on:
       - ".github/workflows/booking-lifecycle-jwt-e2e.yml"
       - ".github/workflows/cancellation-refund-e2e.yml"
       - ".github/workflows/staging-e2e-static-validation.yml"
+      - ".github/workflows/static.yml"
       - ".github/workflows/role-security-tests.yml"
       - ".github/workflows/staging-role-jwt-readonly.yml"
       - ".github/workflows/staging-unapproved-property-http-check.yml"
