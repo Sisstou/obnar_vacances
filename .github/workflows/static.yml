@@ -4,9 +4,13 @@ name: Deploy static content to Pages
 on:
   pull_request:
     branches: ["main"]
-  push:
-    branches: ["main"]
   workflow_dispatch:
+    inputs:
+      confirm_public_deployment:
+        description: "Confirm that this run is explicitly authorized to publish the public GitHub Pages site"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -30,7 +34,7 @@ jobs:
         run: node --test tests/platform-regression.test.cjs
 
   deploy:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.confirm_public_deployment == true
     needs: regression-tests
     permissions:
       contents: read
