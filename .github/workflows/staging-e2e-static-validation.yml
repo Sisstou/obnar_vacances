@@ -14,6 +14,9 @@ on:
       - ".github/workflows/booking-lifecycle-jwt-e2e.yml"
       - ".github/workflows/cancellation-refund-e2e.yml"
       - ".github/workflows/staging-e2e-static-validation.yml"
+      - ".github/workflows/role-security-tests.yml"
+      - ".github/workflows/staging-role-jwt-readonly.yml"
+      - ".github/workflows/staging-unapproved-property-http-check.yml"
 
 permissions:
   contents: read
@@ -40,3 +43,6 @@ jobs:
           node --check tests/storage-access-jwt-e2e.test.cjs
           node --check tests/owner-verification-submission-jwt-e2e.test.cjs
           node --check tests/cancellation-refund-e2e.test.cjs
+          node --check tests/role-security.test.cjs
+          node --check tests/role-security-jwt-readonly.test.cjs
+          node --check tests/unapproved-property-anon-http.test.cjs
