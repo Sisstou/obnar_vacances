@@ -30,8 +30,17 @@ jobs:
       - name: Validate test script syntax
         run: node --check tests/unapproved-property-anon-http.test.cjs
 
+      - name: Verify protected Staging environment configuration
+        env:
+          SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+        run: |
+          test -n "$SUPABASE_URL"
+          test -n "$SUPABASE_ANON_KEY"
+          test "$SUPABASE_URL" = "https://rhxeclddohpwtpzkruzm.supabase.co"
+
       - name: Test anonymous access against Staging (read-only)
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
         run: node tests/unapproved-property-anon-http.test.cjs
