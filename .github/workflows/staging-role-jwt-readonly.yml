@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: obnar-staging-privileged-e2e
+  cancel-in-progress: false
+
 jobs:
   authenticated-role-security:
     if: inputs.confirm_staging_only == true && github.ref == 'refs/heads/main'
@@ -19,11 +23,10 @@ jobs:
     timeout-minutes: 8
     environment: staging-security-tests
     steps:
-      - name: Check out the reviewed PR #23 test revision
+      - name: Check out the selected main-branch commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Pin the exact reviewed test revision; do not execute mutable branch contents.
-          ref: 9a987e4e20c4f708cf956eb03b08c6950067bb2c
+          ref: ${{ github.sha }}
 
       - name: Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
