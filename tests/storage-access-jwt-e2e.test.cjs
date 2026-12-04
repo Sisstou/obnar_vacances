@@ -10,25 +10,34 @@ for(const k of ['SUPABASE_URL','SUPABASE_ANON_KEY','SUPABASE_SERVICE_ROLE_KEY','
 const base=process.env.SUPABASE_URL.replace(/\/$/,'');
 assert.equal(new URL(base).hostname,REF+'.supabase.co','Refusing non-Staging target');
 const anon=process.env.SUPABASE_ANON_KEY, service=process.env.SUPABASE_SERVICE_ROLE_KEY;
+assert.notEqual(service,anon,'Service key must not be the anon key');
+assert.ok(service.startsWith('sb_secret_') || service.startsWith('eyJ'),
+ 'Service key must be an sb_secret_ key or a service_role JWT');
+function privilegedHeaders(extra={}) {
+ const headers={apikey:service,...extra};
+ // Legacy service-role JWTs are valid bearer tokens. New sb_secret_ keys are API keys,
+ // not JWTs, so never place them in Authorization.
+ if(service.startsWith('eyJ')) headers.Authorization='Bearer '+service;
+ return headers;
+}
 async function login(email,password){
  const r=await fetch(base+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:anon,'content-type':'application/json'},body:JSON.stringify({email,password})});
  const d=await r.json();assert.equal(r.ok,true,'Auth failed '+r.status);return d.access_token;
 }
 async function storage(path,{method='GET',token,admin=false,bucket='property-images',body,upsert=false}={}){
- const headers={apikey:admin?service:anon};
- headers.Authorization='Bearer '+(admin?service:token);
+ const headers=admin?privilegedHeaders():{apikey:anon,Authorization:'Bearer '+token};
  if(body){headers['content-type']='image/png';if(upsert)headers['x-upsert']='true';}
  const r=await fetch(base+'/storage/v1/object/'+bucket+'/'+path,{method,headers,body});
  const data=Buffer.from(await r.arrayBuffer());
  return {ok:r.ok,status:r.status,body:data};
 }
 async function removeStorageObject(bucket,path){
- const r=await fetch(base+'/storage/v1/object/'+bucket,{method:'DELETE',headers:{apikey:service,Authorization:'Bearer '+service,'content-type':'application/json'},body:JSON.stringify({prefixes:[path]})});
+ const r=await fetch(base+'/storage/v1/object/'+bucket,{method:'DELETE',headers:privilegedHeaders({'content-type':'application/json'}),body:JSON.stringify({prefixes:[path]})});
  const detail=await r.text();
  if(!r.ok)throw new Error('Storage cleanup '+bucket+'/'+path+' failed: '+r.status+' '+detail);
 }
 async function api(path,{method='GET',token,admin=false,body,prefer}={}){
- const headers={apikey:admin?service:anon,Authorization:'Bearer '+(admin?service:token)};
+ const headers=admin?privilegedHeaders():{apikey:anon,Authorization:'Bearer '+token};
  if(body!==undefined)headers['content-type']='application/json';
  if(prefer)headers.Prefer=prefer;
  const r=await fetch(base+'/rest/v1/'+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
