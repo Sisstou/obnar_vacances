@@ -28,14 +28,35 @@ jobs:
         with:
           node-version: 22
 
+      - name: Verify protected Staging environment configuration
+        env:
+          SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+          TRAVELER_EMAIL: ${{ secrets.STAGING_TRAVELER_EMAIL }}
+          TRAVELER_PASSWORD: ${{ secrets.STAGING_TRAVELER_PASSWORD }}
+          OWNER_EMAIL: ${{ secrets.STAGING_OWNER_EMAIL }}
+          OWNER_PASSWORD: ${{ secrets.STAGING_OWNER_PASSWORD }}
+          ADMIN_EMAIL: ${{ secrets.STAGING_ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.STAGING_ADMIN_PASSWORD }}
+        run: |
+          test -n "$SUPABASE_URL"
+          test -n "$SUPABASE_ANON_KEY"
+          test -n "$TRAVELER_EMAIL"
+          test -n "$TRAVELER_PASSWORD"
+          test -n "$OWNER_EMAIL"
+          test -n "$OWNER_PASSWORD"
+          test -n "$ADMIN_EMAIL"
+          test -n "$ADMIN_PASSWORD"
+          test "$SUPABASE_URL" = "https://rhxeclddohpwtpzkruzm.supabase.co"
+
       - name: Run isolated role checks
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-          TRAVELER_EMAIL: ${{ secrets.TRAVELER_EMAIL }}
-          TRAVELER_PASSWORD: ${{ secrets.TRAVELER_PASSWORD }}
-          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
-          OWNER_PASSWORD: ${{ secrets.OWNER_PASSWORD }}
-          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
-          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+          TRAVELER_EMAIL: ${{ secrets.STAGING_TRAVELER_EMAIL }}
+          TRAVELER_PASSWORD: ${{ secrets.STAGING_TRAVELER_PASSWORD }}
+          OWNER_EMAIL: ${{ secrets.STAGING_OWNER_EMAIL }}
+          OWNER_PASSWORD: ${{ secrets.STAGING_OWNER_PASSWORD }}
+          ADMIN_EMAIL: ${{ secrets.STAGING_ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.STAGING_ADMIN_PASSWORD }}
         run: node tests/role-security.test.cjs
