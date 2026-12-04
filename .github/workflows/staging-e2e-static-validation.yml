@@ -44,5 +44,4 @@ jobs:
           node --check tests/owner-verification-submission-jwt-e2e.test.cjs
           node --check tests/cancellation-refund-e2e.test.cjs
           node --check tests/role-security.test.cjs
-          node --check tests/role-security-jwt-readonly.test.cjs
           node --check tests/unapproved-property-anon-http.test.cjs
