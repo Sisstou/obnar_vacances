@@ -35,7 +35,7 @@ The inspected `index.html` declares `lang="ar"` and `dir="rtl"`. PR #32 explicit
 
 ### 4. Current platform regression suite is narrow
 
-The current `tests/platform-regression.test.cjs` reads only `index.html`. It contains nine tests covering inline-script syntax, supported signup account types, main-admin RPC gating, test-booking separation, cancellation wording, mandatory mismatch refunds, server-side traveler RPCs, approved business visibility, and owner-scoped booking exports.
+The current `tests/platform-regression.test.cjs` reads only `index.html`. It contains ten tests covering inline-script syntax, supported signup account types, main-admin RPC gating, test-booking separation, cancellation wording, mandatory mismatch refunds, server-side traveler RPCs, approved business visibility, and owner-scoped booking exports.
 
 It does not currently provide direct coverage for `staging.html`, production/staging application-script parity, full localization coverage, keyboard traversal, screen-reader semantics, or visual rendering at common mobile widths.
 
