@@ -8,6 +8,17 @@ on:
       - "mobile/**"
       - ".github/workflows/mobile-android-apk.yml"
   workflow_dispatch:
+    inputs:
+      source_ref:
+        description: "Source branch to build for internal testing"
+        required: true
+        type: choice
+        options:
+          - mobile-app
+          - review/android-approved-stays-signed-urls
+          - review/android-admin-panel-routing
+          - fix/android-approved-stays-data-binding-20261206
+        default: fix/android-approved-stays-data-binding-20261206
 
 permissions:
   contents: read
@@ -21,21 +32,32 @@ jobs:
       EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
 
     steps:
-      - name: Require an approved internal-test branch
+      - name: Require the workflow to run from the default branch
         shell: bash
         run: |
-          case "${GITHUB_REF}" in
-            refs/heads/mobile-app|refs/heads/review/android-approved-stays-signed-urls|refs/heads/review/android-admin-panel-routing)
-              echo "Building an internal-test APK from ${GITHUB_REF}."
-              ;;
-            *)
-              echo "::error::This workflow is restricted to the mobile-app and approved-stays review branches."
-              exit 1
-              ;;
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "::error::Start this workflow from the main branch, then select an approved source branch."
+            exit 1
+          fi
+
+      - name: Validate requested source branch
+        env:
+          BUILD_REF: ${{ inputs.source_ref || 'mobile-app' }}
+        shell: bash
+        run: |
+          case "$BUILD_REF" in
+            mobile-app|review/android-approved-stays-signed-urls|review/android-admin-panel-routing|fix/android-approved-stays-data-binding-20261206) ;;
+            *) echo "::error::This workflow only permits approved internal-test branches."; exit 1 ;;
           esac
 
-      - name: Check out source
+      - name: Check out selected source
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref || 'mobile-app' }}
+
+      - name: Record source commit
+        id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -76,7 +98,7 @@ jobs:
       - name: Upload internal-test APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: obnar-vacances-android-internal-test-${{ github.sha }}
+          name: obnar-vacances-android-internal-test-${{ steps.source.outputs.sha }}
           path: mobile/android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 7
