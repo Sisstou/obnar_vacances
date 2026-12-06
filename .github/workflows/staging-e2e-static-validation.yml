@@ -1,0 +1,52 @@
+name: Staging E2E static validation
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "tests/booking-lifecycle-jwt-e2e.test.cjs"
+      - "tests/property-verification-jwt-e2e.test.cjs"
+      - "tests/property-management-jwt-e2e.test.cjs"
+      - "tests/storage-access-jwt-e2e.test.cjs"
+      - "tests/owner-verification-submission-jwt-e2e.test.cjs"
+      - "tests/cancellation-refund-e2e.test.cjs"
+      - "tests/role-security.test.cjs"
+      - "tests/role-security-jwt-readonly.test.cjs"
+      - "tests/unapproved-property-anon-http.test.cjs"
+      - ".github/workflows/booking-lifecycle-jwt-e2e.yml"
+      - ".github/workflows/cancellation-refund-e2e.yml"
+      - ".github/workflows/staging-e2e-static-validation.yml"
+      - ".github/workflows/static.yml"
+      - ".github/workflows/role-security-tests.yml"
+      - ".github/workflows/staging-role-jwt-readonly.yml"
+      - ".github/workflows/staging-unapproved-property-http-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    name: Validate Staging E2E JavaScript syntax (no secrets, no network)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out pull request source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Check privileged E2E test scripts
+        run: |
+          node --check tests/booking-lifecycle-jwt-e2e.test.cjs
+          node --check tests/property-verification-jwt-e2e.test.cjs
+          node --check tests/property-management-jwt-e2e.test.cjs
+          node --check tests/storage-access-jwt-e2e.test.cjs
+          node --check tests/owner-verification-submission-jwt-e2e.test.cjs
+          node --check tests/cancellation-refund-e2e.test.cjs
+          node --check tests/role-security.test.cjs
+          node --check tests/role-security-jwt-readonly.test.cjs
+          node --check tests/unapproved-property-anon-http.test.cjs

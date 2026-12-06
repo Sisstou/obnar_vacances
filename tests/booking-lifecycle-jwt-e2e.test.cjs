@@ -1,3 +1,8 @@
+// SAFETY HOLD: this test creates bookings through create_booking without an atomic
+// is_test=true fixture mechanism. Do not execute against Staging until the RPC owner
+// provides and reviews an atomic test-fixture path.
+throw new Error('Booking lifecycle E2E is disabled: atomic is_test=true fixture creation is not available.');
+
 const assert = require('node:assert/strict');
 
 const STAGING_PROJECT_REF = 'rhxeclddohpwtpzkruzm';

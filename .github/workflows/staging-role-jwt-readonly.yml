@@ -12,34 +12,59 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: obnar-staging-privileged-e2e
+  cancel-in-progress: false
+
 jobs:
   authenticated-role-security:
-    if: inputs.confirm_staging_only == true
+    if: inputs.confirm_staging_only == true && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    environment: staging-security-tests
     steps:
-      - name: Check out the reviewed PR #23 test revision
-        uses: actions/checkout@v4
+      - name: Check out the selected main-branch commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Pin the exact reviewed test revision; do not execute mutable branch contents.
-          ref: 9a987e4e20c4f708cf956eb03b08c6950067bb2c
+          ref: ${{ github.sha }}
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
 
       - name: Validate test script syntax
         run: node --check tests/role-security-jwt-readonly.test.cjs
 
+      - name: Verify protected Staging environment configuration
+        env:
+          SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+          TRAVELER_EMAIL: ${{ secrets.STAGING_TRAVELER_EMAIL }}
+          TRAVELER_PASSWORD: ${{ secrets.STAGING_TRAVELER_PASSWORD }}
+          OWNER_EMAIL: ${{ secrets.STAGING_OWNER_EMAIL }}
+          OWNER_PASSWORD: ${{ secrets.STAGING_OWNER_PASSWORD }}
+          ADMIN_EMAIL: ${{ secrets.STAGING_ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.STAGING_ADMIN_PASSWORD }}
+        run: |
+          test -n "$SUPABASE_URL"
+          test -n "$SUPABASE_ANON_KEY"
+          test -n "$TRAVELER_EMAIL"
+          test -n "$TRAVELER_PASSWORD"
+          test -n "$OWNER_EMAIL"
+          test -n "$OWNER_PASSWORD"
+          test -n "$ADMIN_EMAIL"
+          test -n "$ADMIN_PASSWORD"
+          test "$SUPABASE_URL" = "https://rhxeclddohpwtpzkruzm.supabase.co"
+
       - name: Verify authenticated role authorization against Staging (no application-data writes)
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-          TRAVELER_EMAIL: ${{ secrets.TRAVELER_EMAIL }}
-          TRAVELER_PASSWORD: ${{ secrets.TRAVELER_PASSWORD }}
-          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
-          OWNER_PASSWORD: ${{ secrets.OWNER_PASSWORD }}
-          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
-          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+          TRAVELER_EMAIL: ${{ secrets.STAGING_TRAVELER_EMAIL }}
+          TRAVELER_PASSWORD: ${{ secrets.STAGING_TRAVELER_PASSWORD }}
+          OWNER_EMAIL: ${{ secrets.STAGING_OWNER_EMAIL }}
+          OWNER_PASSWORD: ${{ secrets.STAGING_OWNER_PASSWORD }}
+          ADMIN_EMAIL: ${{ secrets.STAGING_ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.STAGING_ADMIN_PASSWORD }}
         run: node tests/role-security-jwt-readonly.test.cjs
