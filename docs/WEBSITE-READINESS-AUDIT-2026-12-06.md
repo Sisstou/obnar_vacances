@@ -61,9 +61,9 @@ Source-level checks and Node regression tests do not prove the site renders corr
 |---|---|---|---|
 | P0 | Reconcile and gate GitHub Pages deployment workflow | Security owner | Blocked; PR #43/#47 overlap |
 | P0 | Confirm authoritative owner-cancellation rule | Project owner | Blocked; business-policy decision |
-| P1 | Review PR #32 accessibility/mobile changes and latest CI | Website development | Pending |
-| P1 | Complete Arabic/French message inventory and runtime integration plan | Website development | Pending; PR #40 is foundation only |
-| P1 | Add staging parity and localization regression coverage | Website development, coordinated with security workflow owner | Pending |
+| P1 | Review PR #32 accessibility/mobile changes and latest CI | Website development | Source review completed; physical-device QA still pending |
+| P1 | Complete Arabic/French message inventory and runtime integration plan | Website development | Partial: 679 matching keys and placeholder parity; runtime integration not done; cancellation copy quarantined |
+| P1 | Add staging parity and localization regression coverage | Website development, coordinated with security workflow owner | Expanded in PR #40; E2E and corrected accessibility regression checks passed |
 | P2 | Perform physical-device, keyboard and screen-reader acceptance checks | Website QA | Pending |
 | P2 | Reassess SEO metadata, image loading, error/empty states and performance after P0/P1 | Website development | Pending |
 
@@ -74,3 +74,28 @@ Source-level checks and Node regression tests do not prove the site renders corr
 - No Supabase, database, Auth, RLS, Storage, secrets, booking, commission, or payment settings changed.
 - No deployment or PR merge performed.
 - This report is committed on an isolated review branch only.
+
+## Follow-up verification — 2026-12-06
+
+### Staging end-to-end workflow
+
+GitHub Actions run **47667949402** completed with conclusion **success**. All 13 steps in the isolated Staging job completed successfully, including booking lifecycle, property verification, property management, Storage access, and owner-verification submission JWT tests. This is staging-only evidence; it does not authorize real bookings or public launch.
+
+### Accessibility regression test correction
+
+PR #51 corrects over-escaped regular expressions in the accessible-form-control regression test. The corrected test now evaluates word boundaries and whitespace as intended. Its Platform regression workflow run **47667949337** passed **20/20 tests**. PR #51 remains Draft and unmerged.
+
+### Mobile/accessibility source review
+
+PR #32 adds a 44px minimum mobile navigation target, wrapped labels, touch-scroll behavior for destination carousels, keyboard focus treatment, a skip link, lazy image loading, and named/focusable carousel regions in both production and staging sources. These are source-level improvements only; physical Android, browser zoom, keyboard-only and screen-reader acceptance remain unverified. PR #32 remains Draft.
+
+### Localization foundation review
+
+The PR #40 Arabic and French dictionaries each contain **679 keys**. The key sets match exactly; no empty values or interpolation-placeholder mismatches were found. However, this is dictionary parity, not proof of complete UI coverage or a working language switch: the dictionaries and helper are not wired into the live pages. The inventory itself records additional dynamic Arabic candidates requiring contextual review.
+
+Two blockers remain:
+
+1. locales/POLICY-REVIEW.md identifies a conflict between cancellation copy and the documented re-rental requirement. Keep affected cancellation strings quarantined until the project owner confirms the authoritative rule.
+2. PR #40 also edits .github/workflows/static.yml to add localization test steps. Because this is the deployment/security-owned workflow and overlaps security proposals, that workflow change must be reconciled with the security owner before any merge. No workflow was changed on main.
+
+PR #40 remains Draft. No PR was merged, no production deployment occurred, and main was not modified by this follow-up.
