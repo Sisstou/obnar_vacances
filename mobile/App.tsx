@@ -4,6 +4,7 @@ import {
   AppState,
   KeyboardAvoidingView,
   Linking,
+  Image,
   Modal,
   Platform,
   Pressable,
@@ -21,6 +22,161 @@ import AdminGate from './src/components/AdminGate';
 import AdminWorkspace from './src/components/AdminWorkspace';
 import { StayListingCard, type StayListingCardData } from './src/components/StayListingCard';
 import { StayCatalogFeedback } from './src/components/StayCatalogFeedback';
+
+type PropertyRow = {
+  id: string;
+  title_ar: string | null;
+  title_fr: string | null;
+  address: string | null;
+  location_id: string | null;
+  property_type: string | null;
+  bedrooms: number | null;
+  bathrooms: number | null;
+  capacity: number | null;
+  price_per_night: number | string | null;
+  currency: string | null;
+  description_ar: string | null;
+  description_fr: string | null;
+};
+
+type PropertyImageRow = {
+  id: string;
+  property_id: string;
+  storage_path: string;
+  is_cover: boolean;
+  display_order: number;
+};
+
+type ApprovedStayPhoto = {
+  id: string;
+  storagePath: string;
+  signedUrl: string;
+  isCover: boolean;
+  displayOrder: number;
+};
+
+type ApprovedStay = StayListingCardData & {
+  currency: string;
+  titleFr: string;
+  locationFr: string;
+  description: string;
+  descriptionFr: string;
+  propertyType: string;
+  bathrooms?: number;
+  photos: ApprovedStayPhoto[];
+};
+
+async function fetchApprovedStays(): Promise<ApprovedStay[]> {
+  const { data, error } = await supabase
+    .from('properties')
+    .select('id,title_ar,title_fr,address,location_id,property_type,bedrooms,bathrooms,capacity,price_per_night,currency,description_ar,description_fr')
+    .eq('status', 'approved')
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+
+  const properties = (data ?? []) as PropertyRow[];
+  if (properties.length === 0) return [];
+
+  const propertyIds = properties.map((property) => property.id);
+  const locationIds = [...new Set(
+    properties
+      .map((property) => property.location_id)
+      .filter((id): id is string => Boolean(id)),
+  )];
+
+  const locationById: Record<string, { name_ar: string | null; name_fr: string | null }> = {};
+  if (locationIds.length > 0) {
+    const { data: locations, error: locationsError } = await supabase
+      .from('locations')
+      .select('id,name_ar,name_fr')
+      .in('id', locationIds);
+
+    if (locationsError) {
+      console.warn('Approved stay locations could not be loaded:', locationsError);
+    } else {
+      for (const location of locations ?? []) {
+        locationById[location.id] = {
+          name_ar: location.name_ar,
+          name_fr: location.name_fr,
+        };
+      }
+    }
+  }
+
+  const { data: imageRows, error: imagesError } = await supabase
+    .from('property_images')
+    .select('id,property_id,storage_path,is_cover,display_order')
+    .in('property_id', propertyIds)
+    .order('display_order', { ascending: true });
+
+  if (imagesError) {
+    console.warn('Approved stay image records could not be loaded:', imagesError);
+  }
+
+  const rows = (imagesError ? [] : (imageRows ?? [])) as PropertyImageRow[];
+  const signedResults = await Promise.all(rows.map(async (row) => {
+    try {
+      const { data: signedData, error: signingError } = await supabase.storage
+        .from('property-images')
+        .createSignedUrl(row.storage_path, 3600);
+
+      if (signingError || !signedData?.signedUrl) {
+        throw signingError ?? new Error('Signed URL was not returned.');
+      }
+
+      return {
+        id: row.id,
+        propertyId: row.property_id,
+        storagePath: row.storage_path,
+        signedUrl: signedData.signedUrl,
+        isCover: row.is_cover,
+        displayOrder: row.display_order,
+      };
+    } catch (signingError) {
+      console.warn('Approved stay image signing failed:', row.id, signingError);
+      return null;
+    }
+  }));
+
+  const photosByPropertyId: Record<string, ApprovedStayPhoto[]> = {};
+  for (const photo of signedResults) {
+    if (!photo) continue;
+    if (!photosByPropertyId[photo.propertyId]) photosByPropertyId[photo.propertyId] = [];
+    photosByPropertyId[photo.propertyId].push({
+      id: photo.id,
+      storagePath: photo.storagePath,
+      signedUrl: photo.signedUrl,
+      isCover: photo.isCover,
+      displayOrder: photo.displayOrder,
+    });
+  }
+
+  return properties.map((property) => {
+    const location = property.location_id ? locationById[property.location_id] : undefined;
+    const photos = (photosByPropertyId[property.id] ?? [])
+      .sort((a, b) => a.displayOrder - b.displayOrder);
+    const cover = photos.find((photo) => photo.isCover) ?? photos[0];
+
+    return {
+      id: property.id,
+      title: property.title_ar || property.title_fr || 'إقامة معتمدة',
+      titleFr: property.title_fr || property.title_ar || 'Logement approuvé',
+      location: location?.name_ar || location?.name_fr || property.address || 'جيجل',
+      locationFr: location?.name_fr || location?.name_ar || property.address || 'Jijel',
+      pricePerNight: Number(property.price_per_night ?? 0),
+      currency: property.currency || 'DZD',
+      maxGuests: typeof property.capacity === 'number' ? property.capacity : undefined,
+      bedrooms: typeof property.bedrooms === 'number' ? property.bedrooms : undefined,
+      bathrooms: typeof property.bathrooms === 'number' ? property.bathrooms : undefined,
+      coverImageUrl: cover?.signedUrl ?? null,
+      description: property.description_ar || property.description_fr || '',
+      descriptionFr: property.description_fr || property.description_ar || '',
+      propertyType: property.property_type || '',
+      photos,
+    };
+  });
+}
 
 const AUTH_REDIRECT_URL = 'dz.obnarvacances.app://auth/callback';
 
@@ -201,11 +357,14 @@ export default function App() {
   const [showDetailPreview, setShowDetailPreview] = useState(false);
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
   const [showPhotoViewer, setShowPhotoViewer] = useState(false);
+  const [photoZoomScale, setPhotoZoomScale] = useState(1);
   const [showOwnerPreview, setShowOwnerPreview] = useState(false);
   const [showOwnerEditor, setShowOwnerEditor] = useState(false);
   const [showAdminWorkspace, setShowAdminWorkspace] = useState(false);
-  // UI integration only: keep the catalog empty until an approved production data source is connected.
-  const approvedStays: StayListingCardData[] = [];
+  const [approvedStays, setApprovedStays] = useState<ApprovedStay[]>([]);
+  const [catalogState, setCatalogState] = useState<'loading' | 'empty' | 'ready' | 'error'>('loading');
+  const [catalogReloadToken, setCatalogReloadToken] = useState(0);
+  const [selectedStay, setSelectedStay] = useState<ApprovedStay | null>(null);
   const t = copy[language];
   const rtl = language === 'ar';
 
@@ -255,6 +414,51 @@ export default function App() {
       appStateSubscription.remove();
     };
   }, []);
+
+
+  useEffect(() => {
+    if (!supabaseConfigured) {
+      setCatalogState('error');
+      return;
+    }
+
+    let mounted = true;
+    let requestSequence = 0;
+    let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const loadCatalog = async () => {
+      const currentRequest = ++requestSequence;
+      try {
+        const stays = await fetchApprovedStays();
+        if (!mounted || currentRequest !== requestSequence) return;
+        setApprovedStays(stays);
+        setCatalogState(stays.length > 0 ? 'ready' : 'empty');
+      } catch (error) {
+        console.warn('Approved stay catalog could not be loaded:', error);
+        if (!mounted || currentRequest !== requestSequence) return;
+        setCatalogState('error');
+      } finally {
+        if (mounted && currentRequest === requestSequence) {
+          if (refreshTimer) clearTimeout(refreshTimer);
+          refreshTimer = setTimeout(() => {
+            void loadCatalog();
+          }, 55 * 60 * 1000);
+        }
+      }
+    };
+
+    void loadCatalog();
+    const appStateSubscription = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') void loadCatalog();
+    });
+
+    return () => {
+      mounted = false;
+      requestSequence += 1;
+      if (refreshTimer) clearTimeout(refreshTimer);
+      appStateSubscription.remove();
+    };
+  }, [catalogReloadToken]);
 
   async function authenticate(mode: 'signIn' | 'signUp') {
     if (!email.trim() || !password) {
@@ -348,19 +552,39 @@ export default function App() {
             <Feature title={t.activities} symbol="✦" rtl={rtl} />
           </View>
           <View style={styles.stayCatalog}>
-            {approvedStays.length > 0 ? (
+            {catalogState === 'loading' && approvedStays.length === 0 ? (
+              <StayCatalogFeedback state="loading" locale={language} />
+            ) : catalogState === 'error' && approvedStays.length === 0 ? (
+              <StayCatalogFeedback
+                state="error"
+                locale={language}
+                onRetry={() => setCatalogReloadToken((value) => value + 1)}
+              />
+            ) : approvedStays.length > 0 ? (
               approvedStays.map((stay) => (
                 <StayListingCard
                   key={stay.id}
-                  stay={stay}
+                  stay={language === 'fr'
+                    ? { ...stay, title: stay.titleFr, location: stay.locationFr }
+                    : stay}
                   locale={language}
-                  onPress={() => setShowDetailPreview(true)}
+                  currency={stay.currency}
+                  onPress={() => {
+                    setSelectedStay(stay);
+                    setActivePhotoIndex(0);
+                    setPhotoZoomScale(1);
+                    setShowDetailPreview(true);
+                  }}
                 />
               ))
             ) : (
               <StayCatalogFeedback state="empty" locale={language} />
             )}
-            <Pressable accessibilityRole="button" onPress={() => setShowDetailPreview(true)} style={styles.secondaryButton}>
+            <Pressable accessibilityRole="button" onPress={() => {
+              setSelectedStay(null);
+              setActivePhotoIndex(0);
+              setShowDetailPreview(true);
+            }} style={styles.secondaryButton}>
               <Text style={styles.secondaryButtonText}>{t.previewDetails}</Text>
             </Pressable>
           </View>
@@ -369,57 +593,135 @@ export default function App() {
 
       {tab === 'discover' && showDetailPreview && (
         <ScrollView contentContainerStyle={styles.content}>
-          <Pressable accessibilityRole="button" onPress={() => setShowDetailPreview(false)} style={styles.backButton}>
+          <Pressable accessibilityRole="button" onPress={() => {
+            setShowDetailPreview(false);
+            setShowPhotoViewer(false);
+          }} style={styles.backButton}>
             <Text style={styles.backButtonText}>‹  {t.back}</Text>
           </Pressable>
           <View style={styles.photoGallery}>
             <Text style={[styles.ownerSectionTitle, rtl ? styles.textRight : styles.textLeft]}>{t.photoGallery}</Text>
-            <Pressable
-              accessibilityRole="imagebutton"
-              accessibilityLabel={t.photoUnavailable}
-              onPress={() => setShowPhotoViewer(true)}
-              style={styles.detailHero}
-            >
-              <Text style={styles.detailPlaceholderIcon}>▧</Text>
-              <Text style={styles.photoUnavailable}>{t.photoUnavailable}</Text>
-              <Text style={styles.demoLabel}>{t.demoLabel}</Text>
-            </Pressable>
-            <View style={styles.photoControls}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t.photoPrevious}
-                onPress={() => setActivePhotoIndex((index) => (index + 2) % 3)}
-                style={styles.photoControlButton}
-              >
-                <Text style={styles.photoControlText}>‹</Text>
-              </Pressable>
-              <Text style={styles.photoCounter}>{t.photoCounter} {activePhotoIndex + 1} / 3</Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t.photoNext}
-                onPress={() => setActivePhotoIndex((index) => (index + 1) % 3)}
-                style={styles.photoControlButton}
-              >
-                <Text style={styles.photoControlText}>›</Text>
-              </Pressable>
-            </View>
+            {selectedStay?.photos.length ? (
+              <>
+                <Pressable
+                  accessibilityRole="imagebutton"
+                  accessibilityLabel={language === 'ar' ? 'فتح صورة الإقامة مكبّرة' : 'Ouvrir la photo en grand'}
+                  onPress={() => {
+                    setPhotoZoomScale(1);
+                    setShowPhotoViewer(true);
+                  }}
+                  style={styles.detailHero}
+                >
+                  <Image
+                    source={{ uri: selectedStay.photos[activePhotoIndex]?.signedUrl ?? selectedStay.photos[0].signedUrl }}
+                    style={styles.detailPhoto}
+                    resizeMode="cover"
+                  />
+                </Pressable>
+                <View style={styles.photoControls}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t.photoPrevious}
+                    disabled={selectedStay.photos.length < 2}
+                    onPress={() => {
+                      setActivePhotoIndex((index) => (index + selectedStay.photos.length - 1) % selectedStay.photos.length);
+                      setPhotoZoomScale(1);
+                    }}
+                    style={[styles.photoControlButton, selectedStay.photos.length < 2 && styles.disabled]}
+                  >
+                    <Text style={styles.photoControlText}>{rtl ? '›' : '‹'}</Text>
+                  </Pressable>
+                  <Text style={styles.photoCounter}>{t.photoCounter} {activePhotoIndex + 1} / {selectedStay.photos.length}</Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t.photoNext}
+                    disabled={selectedStay.photos.length < 2}
+                    onPress={() => {
+                      setActivePhotoIndex((index) => (index + 1) % selectedStay.photos.length);
+                      setPhotoZoomScale(1);
+                    }}
+                    style={[styles.photoControlButton, selectedStay.photos.length < 2 && styles.disabled]}
+                  >
+                    <Text style={styles.photoControlText}>{rtl ? '‹' : '›'}</Text>
+                  </Pressable>
+                </View>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.stayPhotoStrip}>
+                  {selectedStay.photos.map((photo, index) => (
+                    <Pressable
+                      key={photo.id}
+                      accessibilityRole="imagebutton"
+                      accessibilityLabel={language === 'ar' ? `عرض الصورة رقم ${index + 1}` : `Afficher la photo ${index + 1}`}
+                      onPress={() => {
+                        setActivePhotoIndex(index);
+                        setPhotoZoomScale(1);
+                      }}
+                      style={[styles.stayPhotoFrame, index === activePhotoIndex && styles.stayPhotoActive]}
+                    >
+                      <Image source={{ uri: photo.signedUrl }} style={styles.stayPhotoThumb} resizeMode="cover" />
+                    </Pressable>
+                  ))}
+                </ScrollView>
+              </>
+            ) : (
+              <View style={styles.detailHero}>
+                <Text style={styles.detailPlaceholderIcon}>▧</Text>
+                <Text style={styles.photoUnavailable}>
+                  {selectedStay
+                    ? (language === 'ar' ? 'لا توجد صور مرفقة بهذه الإقامة حالياً' : 'Aucune photo associée à ce logement pour le moment')
+                    : t.photoUnavailable}
+                </Text>
+                {!selectedStay ? <Text style={styles.demoLabel}>{t.demoLabel}</Text> : null}
+              </View>
+            )}
           </View>
-          <Modal visible={showPhotoViewer} transparent animationType="fade" onRequestClose={() => setShowPhotoViewer(false)}>
+          <Modal visible={showPhotoViewer && !!selectedStay?.photos.length} transparent animationType="fade" onRequestClose={() => setShowPhotoViewer(false)}>
             <View style={styles.photoViewerBackdrop}>
               <View style={styles.photoViewerCard}>
                 <Pressable accessibilityRole="button" accessibilityLabel={t.photoClose} onPress={() => setShowPhotoViewer(false)} style={styles.photoViewerClose}>
                   <Text style={styles.photoViewerCloseText}>×</Text>
                 </Pressable>
-                <Text style={styles.photoViewerIcon}>▧</Text>
-                <Text style={styles.photoUnavailable}>{t.photoUnavailable}</Text>
-                <Text style={styles.photoCounter}>{t.photoCounter} {activePhotoIndex + 1} / 3</Text>
+                {selectedStay?.photos[activePhotoIndex] ? (
+                  <Image
+                    source={{ uri: selectedStay.photos[activePhotoIndex].signedUrl }}
+                    style={[styles.photoViewerImage, { transform: [{ scale: photoZoomScale }] }]}
+                    resizeMode="contain"
+                    accessibilityRole="image"
+                    accessibilityLabel={language === 'ar' ? `صورة الإقامة رقم ${activePhotoIndex + 1}` : `Photo du logement ${activePhotoIndex + 1}`}
+                  />
+                ) : null}
+                <Text style={styles.photoCounter}>{t.photoCounter} {activePhotoIndex + 1} / {selectedStay?.photos.length ?? 0}</Text>
+                <View style={styles.photoControls}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={language === 'ar' ? 'تصغير الصورة' : 'Réduire'} disabled={photoZoomScale <= 1} onPress={() => setPhotoZoomScale((scale) => Math.max(1, Number((scale - 0.5).toFixed(1))))} style={[styles.photoControlButton, photoZoomScale <= 1 && styles.disabled]}>
+                    <Text style={styles.photoControlText}>−</Text>
+                  </Pressable>
+                  <Text style={styles.photoCounter}>{Math.round(photoZoomScale * 100)}%</Text>
+                  <Pressable accessibilityRole="button" accessibilityLabel={language === 'ar' ? 'تكبير الصورة' : 'Agrandir'} disabled={photoZoomScale >= 3} onPress={() => setPhotoZoomScale((scale) => Math.min(3, Number((scale + 0.5).toFixed(1))))} style={[styles.photoControlButton, photoZoomScale >= 3 && styles.disabled]}>
+                    <Text style={styles.photoControlText}>＋</Text>
+                  </Pressable>
+                </View>
+                <View style={styles.photoControls}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={t.photoPrevious} disabled={!selectedStay || selectedStay.photos.length < 2} onPress={() => {
+                    if (!selectedStay) return;
+                    setActivePhotoIndex((index) => (index + selectedStay.photos.length - 1) % selectedStay.photos.length);
+                    setPhotoZoomScale(1);
+                  }} style={[styles.photoControlButton, (!selectedStay || selectedStay.photos.length < 2) && styles.disabled]}>
+                    <Text style={styles.photoControlText}>{rtl ? '›' : '‹'}</Text>
+                  </Pressable>
+                  <Pressable accessibilityRole="button" accessibilityLabel={t.photoNext} disabled={!selectedStay || selectedStay.photos.length < 2} onPress={() => {
+                    if (!selectedStay) return;
+                    setActivePhotoIndex((index) => (index + 1) % selectedStay.photos.length);
+                    setPhotoZoomScale(1);
+                  }} style={[styles.photoControlButton, (!selectedStay || selectedStay.photos.length < 2) && styles.disabled]}>
+                    <Text style={styles.photoControlText}>{rtl ? '‹' : '›'}</Text>
+                  </Pressable>
+                </View>
               </View>
             </View>
           </Modal>
           <View style={styles.detailCard}>
-            <Text style={[styles.detailTitle, rtl ? styles.textRight : styles.textLeft]}>{t.detailName}</Text>
-            <Text style={[styles.detailLocation, rtl ? styles.textRight : styles.textLeft]}>⌖  {t.detailLocation}</Text>
-            <Text style={[styles.detailDescription, rtl ? styles.textRight : styles.textLeft]}>{t.detailDescription}</Text>
+            <Text style={[styles.detailTitle, rtl ? styles.textRight : styles.textLeft]}>{selectedStay ? (rtl ? selectedStay.title : selectedStay.titleFr) : t.detailName}</Text>
+            <Text style={[styles.detailLocation, rtl ? styles.textRight : styles.textLeft]}>⌖  {selectedStay ? (rtl ? selectedStay.location : selectedStay.locationFr) : t.detailLocation}</Text>
+            <Text style={[styles.detailDescription, rtl ? styles.textRight : styles.textLeft]}>{selectedStay ? (rtl ? selectedStay.description : selectedStay.descriptionFr) || t.detailDescription : t.detailDescription}</Text>
           </View>
           <View style={styles.detailCard}>
             <Text style={[styles.sectionTitle, rtl ? styles.textRight : styles.textLeft]}>{t.bookingPanel}</Text>
@@ -435,7 +737,7 @@ export default function App() {
               <Text style={[styles.label, rtl ? styles.textRight : styles.textLeft]}>{t.guests}</Text>
               <View style={styles.readOnlyField}><Text style={styles.readOnlyText}>—</Text></View>
             </View>
-            <Text style={[styles.ownerPrice, rtl ? styles.textRight : styles.textLeft]}>{t.ownerPrice}</Text>
+            <Text style={[styles.ownerPrice, rtl ? styles.textRight : styles.textLeft]}>{selectedStay ? `${new Intl.NumberFormat(rtl ? 'ar-DZ' : 'fr-DZ').format(selectedStay.pricePerNight)} ${selectedStay.currency} / ${rtl ? 'لليلة الواحدة' : 'par nuit'}` : t.ownerPrice}</Text>
             <View style={styles.disabledBooking}><Text style={styles.disabledBookingText}>{t.bookingDisabled}</Text></View>
             <Text style={[styles.bookingNotice, rtl ? styles.textRight : styles.textLeft]}>{t.bookingNotice}</Text>
           </View>
@@ -733,6 +1035,12 @@ const styles = StyleSheet.create({
   photoViewerCard: { width: '100%', minHeight: 300, borderRadius: 18, backgroundColor: COLORS.background, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 },
   photoViewerClose: { position: 'absolute', top: 8, right: 8, minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   photoViewerCloseText: { color: COLORS.navy, fontSize: 30, fontWeight: '700' },
+  detailPhoto: { width: '100%', height: 210, borderRadius: 18 },
+  photoViewerImage: { width: '100%', height: 230 },
+  stayPhotoStrip: { flexDirection: 'row', gap: 8 },
+  stayPhotoFrame: { width: 76, height: 64, borderRadius: 9, overflow: 'hidden', borderWidth: 1, borderColor: COLORS.line },
+  stayPhotoActive: { borderColor: COLORS.gold, borderWidth: 2 },
+  stayPhotoThumb: { width: '100%', height: '100%' },
   photoViewerIcon: { color: COLORS.blue, fontSize: 76 },
   detailPlaceholderIcon: { fontSize: 54, color: COLORS.blue },
   demoLabel: { color: '#7B5A24', fontSize: 12, fontWeight: '800', textAlign: 'center' },
