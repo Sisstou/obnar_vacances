@@ -218,7 +218,7 @@ async function main() {
   });
   booking = await readBooking(bookingId);
   assert.equal(booking.status, 'awaiting_payment');
-  assert.equal(Number(booking.deposit_amount), 5500);
+  assert.equal(Number(booking.deposit_amount), 5000);
   assert.equal(booking.payment_status, 'unpaid');
   console.log('PASS: owner acceptance moves booking to main-admin review; admin approval opens deposit payment.');
 
