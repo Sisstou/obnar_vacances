@@ -23,7 +23,6 @@ import AdminWorkspace from './src/components/AdminWorkspace';
 import { StayListingCard, type StayListingCardData } from './src/components/StayListingCard';
 import { StayCatalogFeedback } from './src/components/StayCatalogFeedback';
 
-
 type PropertyRow = {
   id: string;
   title_ar: string | null;
@@ -357,8 +356,8 @@ export default function App() {
   const [search, setSearch] = useState('');
   const [showDetailPreview, setShowDetailPreview] = useState(false);
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
-  const [photoZoomScale, setPhotoZoomScale] = useState(1);
   const [showPhotoViewer, setShowPhotoViewer] = useState(false);
+  const [photoZoomScale, setPhotoZoomScale] = useState(1);
   const [showOwnerPreview, setShowOwnerPreview] = useState(false);
   const [showOwnerEditor, setShowOwnerEditor] = useState(false);
   const [showAdminWorkspace, setShowAdminWorkspace] = useState(false);
@@ -429,8 +428,6 @@ export default function App() {
 
     const loadCatalog = async () => {
       const currentRequest = ++requestSequence;
-      setCatalogState('loading');
-
       try {
         const stays = await fetchApprovedStays();
         if (!mounted || currentRequest !== requestSequence) return;
@@ -443,7 +440,6 @@ export default function App() {
       } finally {
         if (mounted && currentRequest === requestSequence) {
           if (refreshTimer) clearTimeout(refreshTimer);
-          // Refresh before the one-hour signed URLs expire.
           refreshTimer = setTimeout(() => {
             void loadCatalog();
           }, 55 * 60 * 1000);
@@ -515,12 +511,12 @@ export default function App() {
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={[styles.safe, rtl ? styles.rtlLayout : styles.ltrLayout]}>
       <StatusBar barStyle="light-content" />
       <View style={[styles.header, rtl && styles.rtl]}>
         <View>
           <Text style={styles.brand}>OBNAR VACANCES</Text>
-          <Text style={styles.headerSubtitle}>{t.tagline}</Text>
+          <Text style={[styles.headerSubtitle, rtl ? styles.textRight : styles.textLeft]}>{t.tagline}</Text>
         </View>
         <Pressable
           accessibilityRole="button"
@@ -535,22 +531,22 @@ export default function App() {
       {tab === 'discover' && !showDetailPreview && (
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.hero}>
-            <Text style={[styles.heroTitle, rtl && styles.textRight]}>{t.intro}</Text>
+            <Text style={[styles.heroTitle, rtl ? styles.textRight : styles.textLeft]}>{t.intro}</Text>
             <TextInput
               accessibilityLabel={t.search}
               placeholder={t.search}
               placeholderTextColor={COLORS.muted}
               value={search}
               onChangeText={setSearch}
-              style={[styles.search, rtl && styles.textRight]}
+              style={[styles.search, rtl ? styles.textRight : styles.textLeft]}
               textAlign={rtl ? 'right' : 'left'}
               returnKeyType="search"
             />
             {!!search.trim() && (
-              <Text style={[styles.searchNote, rtl && styles.textRight]}>{t.searchPending}</Text>
+              <Text style={[styles.searchNote, rtl ? styles.textRight : styles.textLeft]}>{t.searchPending}</Text>
             )}
           </View>
-          <Text style={[styles.sectionTitle, rtl && styles.textRight]}>{t.categories}</Text>
+          <Text style={[styles.sectionTitle, rtl ? styles.textRight : styles.textLeft]}>{t.categories}</Text>
           <View style={styles.featureRow}>
             <Feature title={t.stay} symbol="⌂" rtl={rtl} />
             <Feature title={t.activities} symbol="✦" rtl={rtl} />
@@ -575,6 +571,8 @@ export default function App() {
                   currency={stay.currency}
                   onPress={() => {
                     setSelectedStay(stay);
+                    setActivePhotoIndex(0);
+                    setPhotoZoomScale(1);
                     setShowDetailPreview(true);
                   }}
                 />
@@ -582,14 +580,11 @@ export default function App() {
             ) : (
               <StayCatalogFeedback state="empty" locale={language} />
             )}
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                setSelectedStay(null);
-                setShowDetailPreview(true);
-              }}
-              style={styles.secondaryButton}
-            >
+            <Pressable accessibilityRole="button" onPress={() => {
+              setSelectedStay(null);
+              setActivePhotoIndex(0);
+              setShowDetailPreview(true);
+            }} style={styles.secondaryButton}>
               <Text style={styles.secondaryButtonText}>{t.previewDetails}</Text>
             </Pressable>
           </View>
@@ -598,73 +593,88 @@ export default function App() {
 
       {tab === 'discover' && showDetailPreview && (
         <ScrollView contentContainerStyle={styles.content}>
-          <Pressable accessibilityRole="button" onPress={() => setShowDetailPreview(false)} style={styles.backButton}>
+          <Pressable accessibilityRole="button" onPress={() => {
+            setShowDetailPreview(false);
+            setShowPhotoViewer(false);
+          }} style={styles.backButton}>
             <Text style={styles.backButtonText}>‹  {t.back}</Text>
           </Pressable>
-          {selectedStay ? (
-            <View style={styles.photoGallery}>
-              <Text style={[styles.ownerSectionTitle, rtl && styles.textRight]}>{t.photoGallery}</Text>
-              {selectedStay.photos.length > 0 ? (
+          <View style={styles.photoGallery}>
+            <Text style={[styles.ownerSectionTitle, rtl ? styles.textRight : styles.textLeft]}>{t.photoGallery}</Text>
+            {selectedStay?.photos.length ? (
+              <>
+                <Pressable
+                  accessibilityRole="imagebutton"
+                  accessibilityLabel={language === 'ar' ? 'فتح صورة الإقامة مكبّرة' : 'Ouvrir la photo en grand'}
+                  onPress={() => {
+                    setPhotoZoomScale(1);
+                    setShowPhotoViewer(true);
+                  }}
+                  style={styles.detailHero}
+                >
+                  <Image
+                    source={{ uri: selectedStay.photos[activePhotoIndex]?.signedUrl ?? selectedStay.photos[0].signedUrl }}
+                    style={styles.detailPhoto}
+                    resizeMode="cover"
+                  />
+                </Pressable>
+                <View style={styles.photoControls}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t.photoPrevious}
+                    disabled={selectedStay.photos.length < 2}
+                    onPress={() => {
+                      setActivePhotoIndex((index) => (index + selectedStay.photos.length - 1) % selectedStay.photos.length);
+                      setPhotoZoomScale(1);
+                    }}
+                    style={[styles.photoControlButton, selectedStay.photos.length < 2 && styles.disabled]}
+                  >
+                    <Text style={styles.photoControlText}>{rtl ? '›' : '‹'}</Text>
+                  </Pressable>
+                  <Text style={styles.photoCounter}>{t.photoCounter} {activePhotoIndex + 1} / {selectedStay.photos.length}</Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t.photoNext}
+                    disabled={selectedStay.photos.length < 2}
+                    onPress={() => {
+                      setActivePhotoIndex((index) => (index + 1) % selectedStay.photos.length);
+                      setPhotoZoomScale(1);
+                    }}
+                    style={[styles.photoControlButton, selectedStay.photos.length < 2 && styles.disabled]}
+                  >
+                    <Text style={styles.photoControlText}>{rtl ? '‹' : '›'}</Text>
+                  </Pressable>
+                </View>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.stayPhotoStrip}>
                   {selectedStay.photos.map((photo, index) => (
                     <Pressable
                       key={photo.id}
                       accessibilityRole="imagebutton"
-                      accessibilityLabel={language === 'ar' ? `فتح صورة الإقامة رقم ${index + 1}` : `Open stay photo ${index + 1}`}
+                      accessibilityLabel={language === 'ar' ? `عرض الصورة رقم ${index + 1}` : `Afficher la photo ${index + 1}`}
                       onPress={() => {
                         setActivePhotoIndex(index);
                         setPhotoZoomScale(1);
-                        setShowPhotoViewer(true);
                       }}
-                      style={styles.stayPhotoFrame}
+                      style={[styles.stayPhotoFrame, index === activePhotoIndex && styles.stayPhotoActive]}
                     >
                       <Image source={{ uri: photo.signedUrl }} style={styles.stayPhotoThumb} resizeMode="cover" />
                     </Pressable>
                   ))}
                 </ScrollView>
-              ) : (
-                <View style={styles.detailHero}>
-                  <Text style={styles.detailPlaceholderIcon}>▧</Text>
-                  <Text style={styles.photoUnavailable}>{language === 'ar' ? 'لا توجد صور مرفقة بهذه الإقامة حالياً' : 'Aucune photo associée à ce logement pour le moment'}</Text>
-                </View>
-              )}
-              <Text style={[styles.helper, rtl && styles.textRight]}>{language === 'ar' ? 'اضغط على صورة لعرضها مكبّرة والتنقل بين الصور.' : 'Touchez une photo pour l’agrandir et parcourir la galerie.'}</Text>
-            </View>
-          ) : (
-            <View style={styles.photoGallery}>
-              <Text style={[styles.ownerSectionTitle, rtl && styles.textRight]}>{t.photoGallery}</Text>
-              <Pressable
-                accessibilityRole="imagebutton"
-                accessibilityLabel={t.photoUnavailable}
-                onPress={() => setShowPhotoViewer(true)}
-                style={styles.detailHero}
-              >
+              </>
+            ) : (
+              <View style={styles.detailHero}>
                 <Text style={styles.detailPlaceholderIcon}>▧</Text>
-                <Text style={styles.photoUnavailable}>{t.photoUnavailable}</Text>
-                <Text style={styles.demoLabel}>{t.demoLabel}</Text>
-              </Pressable>
-              <View style={styles.photoControls}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t.photoPrevious}
-                  onPress={() => setActivePhotoIndex((index) => (index + 2) % 3)}
-                  style={styles.photoControlButton}
-                >
-                  <Text style={styles.photoControlText}>‹</Text>
-                </Pressable>
-                <Text style={styles.photoCounter}>{t.photoCounter} {activePhotoIndex + 1} / 3</Text>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t.photoNext}
-                  onPress={() => setActivePhotoIndex((index) => (index + 1) % 3)}
-                  style={styles.photoControlButton}
-                >
-                  <Text style={styles.photoControlText}>›</Text>
-                </Pressable>
+                <Text style={styles.photoUnavailable}>
+                  {selectedStay
+                    ? (language === 'ar' ? 'لا توجد صور مرفقة بهذه الإقامة حالياً' : 'Aucune photo associée à ce logement pour le moment')
+                    : t.photoUnavailable}
+                </Text>
+                {!selectedStay ? <Text style={styles.demoLabel}>{t.demoLabel}</Text> : null}
               </View>
-            </View>
-          )}
-          <Modal visible={showPhotoViewer} transparent animationType="fade" onRequestClose={() => setShowPhotoViewer(false)}>
+            )}
+          </View>
+          <Modal visible={showPhotoViewer && !!selectedStay?.photos.length} transparent animationType="fade" onRequestClose={() => setShowPhotoViewer(false)}>
             <View style={styles.photoViewerBackdrop}>
               <View style={styles.photoViewerCard}>
                 <Pressable accessibilityRole="button" accessibilityLabel={t.photoClose} onPress={() => setShowPhotoViewer(false)} style={styles.photoViewerClose}>
@@ -676,92 +686,91 @@ export default function App() {
                     style={[styles.photoViewerImage, { transform: [{ scale: photoZoomScale }] }]}
                     resizeMode="contain"
                     accessibilityRole="image"
-                    accessibilityLabel={language === 'ar' ? `صورة الإقامة رقم ${activePhotoIndex + 1}` : `Stay photo ${activePhotoIndex + 1}`}
+                    accessibilityLabel={language === 'ar' ? `صورة الإقامة رقم ${activePhotoIndex + 1}` : `Photo du logement ${activePhotoIndex + 1}`}
                   />
-                ) : (
-                  <>
-                    <Text style={styles.photoViewerIcon}>▧</Text>
-                    <Text style={styles.photoUnavailable}>{t.photoUnavailable}</Text>
-                  </>
-                )}
-                <Text style={styles.photoCounter}>{t.photoCounter} {activePhotoIndex + 1} / {selectedStay?.photos.length ?? 3}</Text>
-                {selectedStay?.photos.length ? (
-                  <>
-                    <View style={styles.photoControls}>
-                      <Pressable accessibilityRole="button" accessibilityLabel={language === 'ar' ? 'تصغير الصورة' : 'Zoom out'} disabled={photoZoomScale <= 1} onPress={() => setPhotoZoomScale((scale) => Math.max(1, Number((scale - 0.5).toFixed(1))))} style={[styles.photoControlButton, photoZoomScale <= 1 && styles.disabled]}>
-                        <Text style={styles.photoControlText}>−</Text>
-                      </Pressable>
-                      <Text style={styles.photoCounter}>{Math.round(photoZoomScale * 100)}%</Text>
-                      <Pressable accessibilityRole="button" accessibilityLabel={language === 'ar' ? 'تكبير الصورة' : 'Zoom in'} disabled={photoZoomScale >= 3} onPress={() => setPhotoZoomScale((scale) => Math.min(3, Number((scale + 0.5).toFixed(1))))} style={[styles.photoControlButton, photoZoomScale >= 3 && styles.disabled]}>
-                        <Text style={styles.photoControlText}>＋</Text>
-                      </Pressable>
-                    </View>
-                    <View style={styles.photoControls}>
-                      <Pressable accessibilityRole="button" accessibilityLabel={t.photoPrevious} disabled={selectedStay.photos.length < 2} onPress={() => { setActivePhotoIndex((index) => (index + selectedStay.photos.length - 1) % selectedStay.photos.length); setPhotoZoomScale(1); }} style={styles.photoControlButton}>
-                        <Text style={styles.photoControlText}>{rtl ? '›' : '‹'}</Text>
-                      </Pressable>
-                      <Pressable accessibilityRole="button" accessibilityLabel={t.photoNext} disabled={selectedStay.photos.length < 2} onPress={() => { setActivePhotoIndex((index) => (index + 1) % selectedStay.photos.length); setPhotoZoomScale(1); }} style={styles.photoControlButton}>
-                        <Text style={styles.photoControlText}>{rtl ? '‹' : '›'}</Text>
-                      </Pressable>
-                    </View>
-                  </>
                 ) : null}
+                <Text style={styles.photoCounter}>{t.photoCounter} {activePhotoIndex + 1} / {selectedStay?.photos.length ?? 0}</Text>
+                <View style={styles.photoControls}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={language === 'ar' ? 'تصغير الصورة' : 'Réduire'} disabled={photoZoomScale <= 1} onPress={() => setPhotoZoomScale((scale) => Math.max(1, Number((scale - 0.5).toFixed(1))))} style={[styles.photoControlButton, photoZoomScale <= 1 && styles.disabled]}>
+                    <Text style={styles.photoControlText}>−</Text>
+                  </Pressable>
+                  <Text style={styles.photoCounter}>{Math.round(photoZoomScale * 100)}%</Text>
+                  <Pressable accessibilityRole="button" accessibilityLabel={language === 'ar' ? 'تكبير الصورة' : 'Agrandir'} disabled={photoZoomScale >= 3} onPress={() => setPhotoZoomScale((scale) => Math.min(3, Number((scale + 0.5).toFixed(1))))} style={[styles.photoControlButton, photoZoomScale >= 3 && styles.disabled]}>
+                    <Text style={styles.photoControlText}>＋</Text>
+                  </Pressable>
+                </View>
+                <View style={styles.photoControls}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={t.photoPrevious} disabled={!selectedStay || selectedStay.photos.length < 2} onPress={() => {
+                    if (!selectedStay) return;
+                    setActivePhotoIndex((index) => (index + selectedStay.photos.length - 1) % selectedStay.photos.length);
+                    setPhotoZoomScale(1);
+                  }} style={[styles.photoControlButton, (!selectedStay || selectedStay.photos.length < 2) && styles.disabled]}>
+                    <Text style={styles.photoControlText}>{rtl ? '›' : '‹'}</Text>
+                  </Pressable>
+                  <Pressable accessibilityRole="button" accessibilityLabel={t.photoNext} disabled={!selectedStay || selectedStay.photos.length < 2} onPress={() => {
+                    if (!selectedStay) return;
+                    setActivePhotoIndex((index) => (index + 1) % selectedStay.photos.length);
+                    setPhotoZoomScale(1);
+                  }} style={[styles.photoControlButton, (!selectedStay || selectedStay.photos.length < 2) && styles.disabled]}>
+                    <Text style={styles.photoControlText}>{rtl ? '‹' : '›'}</Text>
+                  </Pressable>
+                </View>
               </View>
             </View>
           </Modal>
           <View style={styles.detailCard}>
-            <Text style={[styles.detailTitle, rtl && styles.textRight]}>{selectedStay ? (rtl ? selectedStay.title : selectedStay.titleFr) : t.detailName}</Text>
-            <Text style={[styles.detailLocation, rtl && styles.textRight]}>⌖  {selectedStay ? (rtl ? selectedStay.location : selectedStay.locationFr) : t.detailLocation}</Text>
-            <Text style={[styles.detailDescription, rtl && styles.textRight]}>{selectedStay ? (rtl ? selectedStay.description : selectedStay.descriptionFr) || t.detailDescription : t.detailDescription}</Text>
+            <Text style={[styles.detailTitle, rtl ? styles.textRight : styles.textLeft]}>{selectedStay ? (rtl ? selectedStay.title : selectedStay.titleFr) : t.detailName}</Text>
+            <Text style={[styles.detailLocation, rtl ? styles.textRight : styles.textLeft]}>⌖  {selectedStay ? (rtl ? selectedStay.location : selectedStay.locationFr) : t.detailLocation}</Text>
+            <Text style={[styles.detailDescription, rtl ? styles.textRight : styles.textLeft]}>{selectedStay ? (rtl ? selectedStay.description : selectedStay.descriptionFr) || t.detailDescription : t.detailDescription}</Text>
           </View>
           <View style={styles.detailCard}>
-            <Text style={[styles.sectionTitle, rtl && styles.textRight]}>{t.bookingPanel}</Text>
+            <Text style={[styles.sectionTitle, rtl ? styles.textRight : styles.textLeft]}>{t.bookingPanel}</Text>
             <View style={styles.previewField}>
-              <Text style={[styles.label, rtl && styles.textRight]}>{t.checkIn}</Text>
+              <Text style={[styles.label, rtl ? styles.textRight : styles.textLeft]}>{t.checkIn}</Text>
               <View style={styles.readOnlyField}><Text style={styles.readOnlyText}>— / — / — — — —</Text></View>
             </View>
             <View style={styles.previewField}>
-              <Text style={[styles.label, rtl && styles.textRight]}>{t.checkOut}</Text>
+              <Text style={[styles.label, rtl ? styles.textRight : styles.textLeft]}>{t.checkOut}</Text>
               <View style={styles.readOnlyField}><Text style={styles.readOnlyText}>— / — / — — — —</Text></View>
             </View>
             <View style={styles.previewField}>
-              <Text style={[styles.label, rtl && styles.textRight]}>{t.guests}</Text>
+              <Text style={[styles.label, rtl ? styles.textRight : styles.textLeft]}>{t.guests}</Text>
               <View style={styles.readOnlyField}><Text style={styles.readOnlyText}>—</Text></View>
             </View>
-            <Text style={[styles.ownerPrice, rtl && styles.textRight]}>{selectedStay ? `${new Intl.NumberFormat(rtl ? 'ar-DZ' : 'fr-DZ').format(selectedStay.pricePerNight)} ${selectedStay.currency} / ${rtl ? 'لليلة الواحدة' : 'par nuit'}` : t.ownerPrice}</Text>
+            <Text style={[styles.ownerPrice, rtl ? styles.textRight : styles.textLeft]}>{selectedStay ? `${new Intl.NumberFormat(rtl ? 'ar-DZ' : 'fr-DZ').format(selectedStay.pricePerNight)} ${selectedStay.currency} / ${rtl ? 'لليلة الواحدة' : 'par nuit'}` : t.ownerPrice}</Text>
             <View style={styles.disabledBooking}><Text style={styles.disabledBookingText}>{t.bookingDisabled}</Text></View>
-            <Text style={[styles.bookingNotice, rtl && styles.textRight]}>{t.bookingNotice}</Text>
+            <Text style={[styles.bookingNotice, rtl ? styles.textRight : styles.textLeft]}>{t.bookingNotice}</Text>
           </View>
         </ScrollView>
       )}
 
       {tab === 'bookings' && (
         <ScrollView contentContainerStyle={styles.content}>
-          <Text style={[styles.sectionTitle, rtl && styles.textRight]}>{t.bookingsTitle}</Text>
+          <Text style={[styles.sectionTitle, rtl ? styles.textRight : styles.textLeft]}>{t.bookingsTitle}</Text>
           <View style={styles.trackingCard}>
-            <Text style={[styles.trackingIntro, rtl && styles.textRight]}>{t.trackingIntro}</Text>
+            <Text style={[styles.trackingIntro, rtl ? styles.textRight : styles.textLeft]}>{t.trackingIntro}</Text>
             <View style={styles.previewField}>
-              <Text style={[styles.label, rtl && styles.textRight]}>{t.bookingReference}</Text>
+              <Text style={[styles.label, rtl ? styles.textRight : styles.textLeft]}>{t.bookingReference}</Text>
               <View style={styles.readOnlyField}>
-                <Text style={[styles.readOnlyText, rtl && styles.textRight]}>{t.referencePlaceholder}</Text>
+                <Text style={[styles.readOnlyText, rtl ? styles.textRight : styles.textLeft]}>{t.referencePlaceholder}</Text>
               </View>
             </View>
             <View style={styles.previewField}>
-              <Text style={[styles.label, rtl && styles.textRight]}>{t.privateSecret}</Text>
+              <Text style={[styles.label, rtl ? styles.textRight : styles.textLeft]}>{t.privateSecret}</Text>
               <View style={styles.readOnlyField}>
-                <Text style={[styles.readOnlyText, rtl && styles.textRight]}>••••••••••••••••</Text>
+                <Text style={[styles.readOnlyText, rtl ? styles.textRight : styles.textLeft]}>••••••••••••••••</Text>
               </View>
             </View>
             <View style={styles.disabledBooking}>
               <Text style={styles.disabledBookingText}>{t.trackingDisabled}</Text>
             </View>
-            <Text style={[styles.securityText, rtl && styles.textRight]}>{t.trackingSecurity}</Text>
-            <Text style={[styles.securityText, rtl && styles.textRight]}>{t.secretSafety}</Text>
-            <Text style={[styles.bookingNotice, rtl && styles.textRight]}>{t.trackingNoBackend}</Text>
+            <Text style={[styles.securityText, rtl ? styles.textRight : styles.textLeft]}>{t.trackingSecurity}</Text>
+            <Text style={[styles.securityText, rtl ? styles.textRight : styles.textLeft]}>{t.secretSafety}</Text>
+            <Text style={[styles.bookingNotice, rtl ? styles.textRight : styles.textLeft]}>{t.trackingNoBackend}</Text>
           </View>
           <View style={styles.emptyCard}>
             <Text style={styles.emptyIcon}>▤</Text>
-            <Text style={[styles.emptyBody, rtl && styles.textRight]}>{t.noBookings}</Text>
+            <Text style={[styles.emptyBody, rtl ? styles.textRight : styles.textLeft]}>{t.noBookings}</Text>
           </View>
         </ScrollView>
       )}
@@ -799,16 +808,16 @@ export default function App() {
         >
           <ScrollView contentContainerStyle={styles.content}>
             <View style={styles.accountCard}>
-              <Text style={[styles.sectionTitle, rtl && styles.textRight]}>{t.accountTitle}</Text>
+              <Text style={[styles.sectionTitle, rtl ? styles.textRight : styles.textLeft]}>{t.accountTitle}</Text>
               {session ? (
                 <>
-                  <Text style={[styles.signedIn, rtl && styles.textRight]}>{t.signedIn}</Text>
-                  <Text style={[styles.emailValue, rtl && styles.textRight]}>{session.user.email}</Text>
+                  <Text style={[styles.signedIn, rtl ? styles.textRight : styles.textLeft]}>{t.signedIn}</Text>
+                  <Text style={[styles.emailValue, rtl ? styles.textRight : styles.textLeft]}>{session.user.email}</Text>
                   <ActionButton title={t.signOut} onPress={signOut} disabled={busy} />
                 </>
               ) : (
                 <>
-                  <Text style={[styles.helper, rtl && styles.textRight]}>{t.signedOut}</Text>
+                  <Text style={[styles.helper, rtl ? styles.textRight : styles.textLeft]}>{t.signedOut}</Text>
                   <Field label={t.email} value={email} onChangeText={setEmail} keyboardType="email-address" rtl={rtl} />
                   <Field label={t.password} value={password} onChangeText={setPassword} secureTextEntry rtl={rtl} />
                   <ActionButton title={busy ? t.loading : t.signIn} onPress={() => authenticate('signIn')} disabled={busy} />
@@ -820,7 +829,7 @@ export default function App() {
                   >
                     <Text style={styles.secondaryButtonText}>{t.signUp}</Text>
                   </Pressable>
-                  {!supabaseConfigured && <Text style={[styles.configNote, rtl && styles.textRight]}>{t.configMissing}</Text>}
+                  {!supabaseConfigured && <Text style={[styles.configNote, rtl ? styles.textRight : styles.textLeft]}>{t.configMissing}</Text>}
                 </>
               )}
             </View>
@@ -840,64 +849,64 @@ export default function App() {
                 <Pressable accessibilityRole="button" onPress={() => setShowOwnerPreview(false)} style={styles.backButton}>
                   <Text style={styles.backButtonText}>‹  {t.ownerBack}</Text>
                 </Pressable>
-                <Text style={[styles.sectionTitle, rtl && styles.textRight]}>{t.ownerPreviewTitle}</Text>
-                <Text style={[styles.ownerIntro, rtl && styles.textRight]}>{t.ownerPreviewIntro}</Text>
+                <Text style={[styles.sectionTitle, rtl ? styles.textRight : styles.textLeft]}>{t.ownerPreviewTitle}</Text>
+                <Text style={[styles.ownerIntro, rtl ? styles.textRight : styles.textLeft]}>{t.ownerPreviewIntro}</Text>
                 <Pressable accessibilityRole="button" onPress={() => setShowOwnerEditor(!showOwnerEditor)} style={styles.ownerEntryButton}>
                   <Text style={styles.ownerEntryText}>{t.ownerFormPreview}  ›</Text>
                 </Pressable>
                 {showOwnerEditor ? (
                   <View style={styles.ownerEditor}>
-                    <Text style={[styles.ownerSectionTitle, rtl && styles.textRight]}>{t.ownerEditPreview}</Text>
-                    <Text style={[styles.ownerIntro, rtl && styles.textRight]}>{t.ownerEditorNotice}</Text>
-                    <View style={styles.ownerSection}><Text style={[styles.label, rtl && styles.textRight]}>{t.ownerName}</Text><View style={styles.readOnlyField}><Text style={styles.readOnlyText}>—</Text></View></View>
-                    <View style={styles.ownerSection}><Text style={[styles.label, rtl && styles.textRight]}>{t.ownerArea}</Text><View style={styles.readOnlyField}><Text style={styles.readOnlyText}>—</Text></View></View>
-                    <View style={styles.ownerSection}><Text style={[styles.label, rtl && styles.textRight]}>{t.ownerDescription}</Text><View style={[styles.readOnlyField, styles.ownerMultiline]}><Text style={styles.readOnlyText}>—</Text></View></View>
-                    <View style={styles.ownerSection}><Text style={[styles.ownerSectionTitle, rtl && styles.textRight]}>{t.ownerPhotos}</Text><View style={styles.ownerPhotoRow}><View style={styles.ownerPhotoSlot}><Text style={styles.ownerPhotoText}>＋</Text></View><View style={styles.ownerPhotoSlot}><Text style={styles.ownerPhotoText}>＋</Text></View><View style={styles.ownerPhotoSlot}><Text style={styles.ownerPhotoText}>＋</Text></View></View><Text style={[styles.ownerIntro, rtl && styles.textRight]}>{t.ownerPhotoSlots}</Text></View>
-                    <View style={styles.ownerSection}><Text style={[styles.ownerSectionTitle, rtl && styles.textRight]}>{t.ownerAmenities}</Text><Text style={[styles.ownerIntro, rtl && styles.textRight]}>{t.ownerAmenityList}</Text></View>
-                    <View style={styles.ownerSection}><Text style={[styles.label, rtl && styles.textRight]}>{t.ownerCapacity}</Text><View style={styles.readOnlyField}><Text style={styles.readOnlyText}>—</Text></View></View>
-                    <View style={styles.ownerSection}><Text style={[styles.label, rtl && styles.textRight]}>{t.ownerPriceLabel}</Text><View style={styles.readOnlyField}><Text style={styles.readOnlyText}>— DZD</Text></View><Text style={[styles.ownerIntro, rtl && styles.textRight]}>{t.ownerDeposit}</Text></View>
+                    <Text style={[styles.ownerSectionTitle, rtl ? styles.textRight : styles.textLeft]}>{t.ownerEditPreview}</Text>
+                    <Text style={[styles.ownerIntro, rtl ? styles.textRight : styles.textLeft]}>{t.ownerEditorNotice}</Text>
+                    <View style={styles.ownerSection}><Text style={[styles.label, rtl ? styles.textRight : styles.textLeft]}>{t.ownerName}</Text><View style={styles.readOnlyField}><Text style={styles.readOnlyText}>—</Text></View></View>
+                    <View style={styles.ownerSection}><Text style={[styles.label, rtl ? styles.textRight : styles.textLeft]}>{t.ownerArea}</Text><View style={styles.readOnlyField}><Text style={styles.readOnlyText}>—</Text></View></View>
+                    <View style={styles.ownerSection}><Text style={[styles.label, rtl ? styles.textRight : styles.textLeft]}>{t.ownerDescription}</Text><View style={[styles.readOnlyField, styles.ownerMultiline]}><Text style={styles.readOnlyText}>—</Text></View></View>
+                    <View style={styles.ownerSection}><Text style={[styles.ownerSectionTitle, rtl ? styles.textRight : styles.textLeft]}>{t.ownerPhotos}</Text><View style={styles.ownerPhotoRow}><View style={styles.ownerPhotoSlot}><Text style={styles.ownerPhotoText}>＋</Text></View><View style={styles.ownerPhotoSlot}><Text style={styles.ownerPhotoText}>＋</Text></View><View style={styles.ownerPhotoSlot}><Text style={styles.ownerPhotoText}>＋</Text></View></View><Text style={[styles.ownerIntro, rtl ? styles.textRight : styles.textLeft]}>{t.ownerPhotoSlots}</Text></View>
+                    <View style={styles.ownerSection}><Text style={[styles.ownerSectionTitle, rtl ? styles.textRight : styles.textLeft]}>{t.ownerAmenities}</Text><Text style={[styles.ownerIntro, rtl ? styles.textRight : styles.textLeft]}>{t.ownerAmenityList}</Text></View>
+                    <View style={styles.ownerSection}><Text style={[styles.label, rtl ? styles.textRight : styles.textLeft]}>{t.ownerCapacity}</Text><View style={styles.readOnlyField}><Text style={styles.readOnlyText}>—</Text></View></View>
+                    <View style={styles.ownerSection}><Text style={[styles.label, rtl ? styles.textRight : styles.textLeft]}>{t.ownerPriceLabel}</Text><View style={styles.readOnlyField}><Text style={styles.readOnlyText}>— DZD</Text></View><Text style={[styles.ownerIntro, rtl ? styles.textRight : styles.textLeft]}>{t.ownerDeposit}</Text></View>
                     <View style={styles.disabledBooking}><Text style={styles.disabledBookingText}>{t.ownerSaveDisabled}</Text></View>
                   </View>
                 ) : (
                   <>
-                    <View style={styles.ownerSection}><Text style={[styles.ownerSectionTitle, rtl && styles.textRight]}>{t.ownerProperties}</Text><Text style={[styles.emptyBody, rtl && styles.textRight]}>{t.ownerPropertiesEmpty}</Text></View>
+                    <View style={styles.ownerSection}><Text style={[styles.ownerSectionTitle, rtl ? styles.textRight : styles.textLeft]}>{t.ownerProperties}</Text><Text style={[styles.emptyBody, rtl ? styles.textRight : styles.textLeft]}>{t.ownerPropertiesEmpty}</Text></View>
                     <View style={styles.ownerSection}>
-                      <Text style={[styles.ownerSectionTitle, rtl && styles.textRight]}>{t.ownerRequests}</Text>
-                      <Text style={[styles.ownerIntro, rtl && styles.textRight]}>{t.ownerRequestPreview}</Text>
+                      <Text style={[styles.ownerSectionTitle, rtl ? styles.textRight : styles.textLeft]}>{t.ownerRequests}</Text>
+                      <Text style={[styles.ownerIntro, rtl ? styles.textRight : styles.textLeft]}>{t.ownerRequestPreview}</Text>
                       <View style={styles.requestSample}>
-                        <Text style={[styles.requestSampleLabel, rtl && styles.textRight]}>{t.ownerRequestSample}</Text>
-                        <Text style={[styles.requestStatus, rtl && styles.textRight]}>{t.ownerRequestStatus}</Text>
-                        <Text style={[styles.ownerIntro, rtl && styles.textRight]}>{t.ownerRequestRef}</Text>
-                        <Text style={[styles.ownerIntro, rtl && styles.textRight]}>{t.ownerRequestDates}</Text>
-                        <Text style={[styles.ownerIntro, rtl && styles.textRight]}>{t.ownerRequestGuests}</Text>
-                        <Text style={[styles.ownerIntro, rtl && styles.textRight]}>{t.ownerRequestTotal}</Text>
+                        <Text style={[styles.requestSampleLabel, rtl ? styles.textRight : styles.textLeft]}>{t.ownerRequestSample}</Text>
+                        <Text style={[styles.requestStatus, rtl ? styles.textRight : styles.textLeft]}>{t.ownerRequestStatus}</Text>
+                        <Text style={[styles.ownerIntro, rtl ? styles.textRight : styles.textLeft]}>{t.ownerRequestRef}</Text>
+                        <Text style={[styles.ownerIntro, rtl ? styles.textRight : styles.textLeft]}>{t.ownerRequestDates}</Text>
+                        <Text style={[styles.ownerIntro, rtl ? styles.textRight : styles.textLeft]}>{t.ownerRequestGuests}</Text>
+                        <Text style={[styles.ownerIntro, rtl ? styles.textRight : styles.textLeft]}>{t.ownerRequestTotal}</Text>
                         <View style={styles.requestActions}>
                           <View style={[styles.requestAction, styles.requestAcceptDisabled]}><Text style={styles.requestActionText}>{t.ownerAccept}</Text></View>
                           <View style={[styles.requestAction, styles.requestRejectDisabled]}><Text style={styles.requestActionText}>{t.ownerReject}</Text></View>
                         </View>
-                        <Text style={[styles.ownerDisabledNote, rtl && styles.textRight]}>{t.ownerActionsDisabled}</Text>
+                        <Text style={[styles.ownerDisabledNote, rtl ? styles.textRight : styles.textLeft]}>{t.ownerActionsDisabled}</Text>
                       </View>
-                      <Text style={[styles.ownerIntro, rtl && styles.textRight]}>{t.ownerCancelPolicy}</Text>
+                      <Text style={[styles.ownerIntro, rtl ? styles.textRight : styles.textLeft]}>{t.ownerCancelPolicy}</Text>
                     </View>
                     <View style={styles.ownerVerification}>
-                      <Text style={[styles.ownerSectionTitle, rtl && styles.textRight]}>{t.ownerVerification}</Text>
-                      <Text style={[styles.ownerIntro, rtl && styles.textRight]}>{t.ownerVerificationInfo}</Text>
-                      <View style={styles.ownerStatusCard}><Text style={[styles.ownerStatusTitle, rtl && styles.textRight]}>{t.ownerStatusPending}</Text><Text style={[styles.ownerIntro, rtl && styles.textRight]}>{t.ownerStatusPendingInfo}</Text></View>
-                      <View style={styles.ownerStatusCard}><Text style={[styles.ownerStatusTitle, rtl && styles.textRight]}>{t.ownerStatusApproved}</Text><Text style={[styles.ownerIntro, rtl && styles.textRight]}>{t.ownerStatusApprovedInfo}</Text></View>
-                      <View style={styles.ownerStatusCard}><Text style={[styles.ownerStatusTitle, rtl && styles.textRight]}>{t.ownerStatusRejected}</Text><Text style={[styles.ownerIntro, rtl && styles.textRight]}>{t.ownerStatusRejectedInfo}</Text></View>
-                      <Text style={[styles.ownerDisabledNote, rtl && styles.textRight]}>{t.ownerStatusNoLive}</Text>
+                      <Text style={[styles.ownerSectionTitle, rtl ? styles.textRight : styles.textLeft]}>{t.ownerVerification}</Text>
+                      <Text style={[styles.ownerIntro, rtl ? styles.textRight : styles.textLeft]}>{t.ownerVerificationInfo}</Text>
+                      <View style={styles.ownerStatusCard}><Text style={[styles.ownerStatusTitle, rtl ? styles.textRight : styles.textLeft]}>{t.ownerStatusPending}</Text><Text style={[styles.ownerIntro, rtl ? styles.textRight : styles.textLeft]}>{t.ownerStatusPendingInfo}</Text></View>
+                      <View style={styles.ownerStatusCard}><Text style={[styles.ownerStatusTitle, rtl ? styles.textRight : styles.textLeft]}>{t.ownerStatusApproved}</Text><Text style={[styles.ownerIntro, rtl ? styles.textRight : styles.textLeft]}>{t.ownerStatusApprovedInfo}</Text></View>
+                      <View style={styles.ownerStatusCard}><Text style={[styles.ownerStatusTitle, rtl ? styles.textRight : styles.textLeft]}>{t.ownerStatusRejected}</Text><Text style={[styles.ownerIntro, rtl ? styles.textRight : styles.textLeft]}>{t.ownerStatusRejectedInfo}</Text></View>
+                      <Text style={[styles.ownerDisabledNote, rtl ? styles.textRight : styles.textLeft]}>{t.ownerStatusNoLive}</Text>
                     </View>
                   </>
                 )}
                 <View style={styles.ownerDocs}>
-                  <Text style={[styles.ownerSectionTitle, rtl && styles.textRight]}>{t.ownerDocsTitle}</Text>
-                  <Text style={[styles.ownerIntro, rtl && styles.textRight]}>{t.ownerDocsIntro}</Text>
+                  <Text style={[styles.ownerSectionTitle, rtl ? styles.textRight : styles.textLeft]}>{t.ownerDocsTitle}</Text>
+                  <Text style={[styles.ownerIntro, rtl ? styles.textRight : styles.textLeft]}>{t.ownerDocsIntro}</Text>
                   {[t.ownerDocIdentity, t.ownerDocOwnership, t.ownerDocAddress].map((label) => (
                     <View key={label} style={styles.ownerDocRow}>
                       <View style={styles.ownerDocInfo}>
-                        <Text style={[styles.ownerDocName, rtl && styles.textRight]}>{label}</Text>
-                        <Text style={[styles.ownerDocStatus, rtl && styles.textRight]}>{t.ownerDocStatusMissing}</Text>
-                        <Text style={[styles.ownerIntro, rtl && styles.textRight]}>{t.ownerDocStatusReview}</Text>
+                        <Text style={[styles.ownerDocName, rtl ? styles.textRight : styles.textLeft]}>{label}</Text>
+                        <Text style={[styles.ownerDocStatus, rtl ? styles.textRight : styles.textLeft]}>{t.ownerDocStatusMissing}</Text>
+                        <Text style={[styles.ownerIntro, rtl ? styles.textRight : styles.textLeft]}>{t.ownerDocStatusReview}</Text>
                       </View>
                       <View style={styles.ownerDocPlaceholder}>
                         <Text style={styles.ownerDocPlus}>＋</Text>
@@ -905,9 +914,9 @@ export default function App() {
                     </View>
                   ))}
                   <View style={styles.disabledBooking}><Text style={styles.disabledBookingText}>{t.ownerDocUploadDisabled}</Text></View>
-                  <Text style={[styles.ownerDisabledNote, rtl && styles.textRight]}>{t.ownerDocsNotice}</Text>
+                  <Text style={[styles.ownerDisabledNote, rtl ? styles.textRight : styles.textLeft]}>{t.ownerDocsNotice}</Text>
                 </View>
-                <Text style={[styles.ownerDisabledNote, rtl && styles.textRight]}>{t.ownerPreviewOnly}</Text>
+                <Text style={[styles.ownerDisabledNote, rtl ? styles.textRight : styles.textLeft]}>{t.ownerPreviewOnly}</Text>
               </View>
             )}
           </ScrollView>
@@ -915,9 +924,9 @@ export default function App() {
       )}
 
       {!showAdminWorkspace && <View style={styles.tabBar}>
-        <TabButton title={t.discover} symbol="⌂" active={tab === 'discover'} onPress={() => navigateTo('discover')} />
-        <TabButton title={t.bookings} symbol="▤" active={tab === 'bookings'} onPress={() => navigateTo('bookings')} />
-        <TabButton title={t.account} symbol="○" active={tab === 'account'} onPress={() => navigateTo('account')} />
+        <TabButton rtl={rtl} title={t.discover} symbol="⌂" active={tab === 'discover'} onPress={() => navigateTo('discover')} />
+        <TabButton rtl={rtl} title={t.bookings} symbol="▤" active={tab === 'bookings'} onPress={() => navigateTo('bookings')} />
+        <TabButton rtl={rtl} title={t.account} symbol="○" active={tab === 'account'} onPress={() => navigateTo('account')} />
       </View>}
     </SafeAreaView>
   );
@@ -938,7 +947,7 @@ function Feature({ title, symbol, rtl }: { title: string; symbol: string; rtl: b
   return (
     <View style={[styles.feature, rtl && styles.rtl]}>
       <Text style={styles.featureSymbol}>{symbol}</Text>
-      <Text style={[styles.featureText, rtl && styles.textRight]}>{title}</Text>
+      <Text style={[styles.featureText, rtl ? styles.textRight : styles.textLeft]}>{title}</Text>
     </View>
   );
 }
@@ -953,7 +962,7 @@ function Field(props: {
 }) {
   return (
     <View style={styles.field}>
-      <Text style={[styles.label, props.rtl && styles.textRight]}>{props.label}</Text>
+      <Text style={[styles.label, props.rtl ? styles.textRight : styles.textLeft]}>{props.label}</Text>
       <TextInput
         accessibilityLabel={props.label}
         value={props.value}
@@ -961,7 +970,7 @@ function Field(props: {
         secureTextEntry={props.secureTextEntry}
         keyboardType={props.keyboardType}
         autoCapitalize={props.keyboardType === 'email-address' ? 'none' : 'sentences'}
-        style={[styles.input, props.rtl && styles.textRight]}
+        style={[styles.input, props.rtl ? styles.textRight : styles.textLeft]}
         textAlign={props.rtl ? 'right' : 'left'}
       />
     </View>
@@ -976,11 +985,11 @@ function ActionButton({ title, onPress, disabled }: { title: string; onPress: ()
   );
 }
 
-function TabButton({ title, symbol, active, onPress }: { title: string; symbol: string; active: boolean; onPress: () => void }) {
+function TabButton({ title, symbol, active, onPress, rtl }: { title: string; symbol: string; active: boolean; onPress: () => void; rtl: boolean }) {
   return (
     <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={onPress} style={styles.tabButton}>
       <Text style={[styles.tabSymbol, active && styles.activeTabText]}>{symbol}</Text>
-      <Text style={[styles.tabText, active && styles.activeTabText]}>{title}</Text>
+      <Text style={[styles.tabText, rtl ? styles.textRight : styles.textLeft, active && styles.activeTabText]}>{title}</Text>
     </Pressable>
   );
 }
@@ -993,6 +1002,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
   rtl: { flexDirection: 'row-reverse' },
+  rtlLayout: { direction: 'rtl' },
+  ltrLayout: { direction: 'ltr' },
   brand: { color: COLORS.white, fontSize: 18, fontWeight: '800', letterSpacing: 0.6 },
   headerSubtitle: { color: '#E9E1D2', fontSize: 12, marginTop: 4 },
   languageButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: '#FFFFFF55' },
@@ -1001,6 +1012,7 @@ const styles = StyleSheet.create({
   hero: { backgroundColor: '#F1E7D3', borderRadius: 20, padding: 20, gap: 16 },
   heroTitle: { color: COLORS.navy, fontSize: 22, fontWeight: '800', lineHeight: 32 },
   textRight: { textAlign: 'right', writingDirection: 'rtl' },
+  textLeft: { textAlign: 'left', writingDirection: 'ltr' },
   search: { minHeight: 50, backgroundColor: COLORS.white, borderRadius: 12, paddingHorizontal: 14, color: COLORS.ink, borderWidth: 1, borderColor: COLORS.line },
   searchNote: { color: COLORS.muted, fontSize: 12, lineHeight: 19 },
   sectionTitle: { color: COLORS.navy, fontSize: 19, fontWeight: '800' },
@@ -1023,11 +1035,13 @@ const styles = StyleSheet.create({
   photoViewerCard: { width: '100%', minHeight: 300, borderRadius: 18, backgroundColor: COLORS.background, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 },
   photoViewerClose: { position: 'absolute', top: 8, right: 8, minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   photoViewerCloseText: { color: COLORS.navy, fontSize: 30, fontWeight: '700' },
-  photoViewerIcon: { color: COLORS.blue, fontSize: 76 },
-  photoViewerImage: { width: '100%', height: 260 },
-  stayPhotoStrip: { gap: 10, paddingVertical: 2 },
-  stayPhotoFrame: { width: 260, height: 180, borderRadius: 14, overflow: 'hidden', backgroundColor: '#E8E2D6' },
+  detailPhoto: { width: '100%', height: 210, borderRadius: 18 },
+  photoViewerImage: { width: '100%', height: 230 },
+  stayPhotoStrip: { flexDirection: 'row', gap: 8 },
+  stayPhotoFrame: { width: 76, height: 64, borderRadius: 9, overflow: 'hidden', borderWidth: 1, borderColor: COLORS.line },
+  stayPhotoActive: { borderColor: COLORS.gold, borderWidth: 2 },
   stayPhotoThumb: { width: '100%', height: '100%' },
+  photoViewerIcon: { color: COLORS.blue, fontSize: 76 },
   detailPlaceholderIcon: { fontSize: 54, color: COLORS.blue },
   demoLabel: { color: '#7B5A24', fontSize: 12, fontWeight: '800', textAlign: 'center' },
   detailCard: { backgroundColor: COLORS.white, borderRadius: 18, borderWidth: 1, borderColor: COLORS.line, padding: 18, gap: 13 },
