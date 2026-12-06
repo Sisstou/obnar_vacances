@@ -23,7 +23,7 @@ export interface BookingSummaryCardProps {
   style?: StyleProp<ViewStyle>;
 }
 
-const ISO_DATE_PATTERN = /^\\d{4}-\\d{2}-\\d{2}$/;
+const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 function parseIsoDate(value: string): Date | null {
   if (!ISO_DATE_PATTERN.test(value)) return null;
