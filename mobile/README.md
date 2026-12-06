@@ -20,6 +20,24 @@ This is the separate Android/iOS application. The existing GitHub Pages website 
 
 Only the public Supabase publishable key belongs in the mobile app. Never add a `service_role` key, database password, or server secret.
 
+## Validation before submitting changes
+
+Run these checks from the `mobile/` directory:
+
+- `npm test` — executes the Node.js unit tests in `tests/*.test.mjs`.
+- `npm run typecheck` — runs the TypeScript compiler without emitting files.
+
+The GitHub Actions workflow **Mobile component checks** runs dependency installation, unit tests, and TypeScript typechecking for mobile changes on pull requests and pushes to `mobile-app`. A successful local run does not replace checking the corresponding GitHub Actions result.
+
+## Android internal-test build
+
+The **Build Android internal-test APK** workflow is restricted to the `mobile-app` branch. It requires the public Supabase project URL and publishable key to be configured as repository Actions variables or secrets:
+
+- `EXPO_PUBLIC_SUPABASE_URL`
+- `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+
+The workflow creates an installable release APK and stores it as a GitHub Actions artifact for seven days. This artifact is for internal testing only; it is not a public release and must not be distributed as an approved production build. Do not run the workflow from a feature branch.
+
 ## Current milestone
 
 - Native app shell for Android and iOS.
