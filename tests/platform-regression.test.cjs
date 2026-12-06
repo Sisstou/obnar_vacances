@@ -206,14 +206,14 @@ test('every visible form control has an accessible name in production and stagin
     ['staging.html', staging]
   ].forEach(([filename, page]) => {
     const labelIds = new Set(
-      [...page.matchAll(/<label\\b[^>]*\\bfor="([^"]+)"/gi)].map((match) => match[1])
+      [...page.matchAll(/<label\b[^>]*\bfor="([^"]+)"/gi)].map((match) => match[1])
     );
-    const controls = [...page.matchAll(/<(input|select|textarea)\\b[^>]*>/gi)]
+    const controls = [...page.matchAll(/<(input|select|textarea)\b[^>]*>/gi)]
       .map((match) => match[0])
-      .filter((tag) => !/\\btype="hidden"/i.test(tag));
+      .filter((tag) => !/\btype="hidden"/i.test(tag));
     const unnamed = controls.filter((tag) => {
-      if (/\\baria-label\\s*=|\\baria-labelledby\\s*=|\\btitle\\s*=/i.test(tag)) return false;
-      const id = tag.match(/\\bid="([^"]+)"/i);
+      if (/\baria-label\s*=|\baria-labelledby\s*=|\btitle\s*=/i.test(tag)) return false;
+      const id = tag.match(/\bid="([^"]+)"/i);
       return !id || !labelIds.has(id[1]);
     });
     assert.deepEqual(unnamed, [], filename + ' contains visible form controls without accessible names');
